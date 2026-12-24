@@ -814,10 +814,11 @@
         <table class="w-full text-sm text-left">
           <thead class="bg-slate-900 text-white text-xs uppercase tracking-wider sticky top-0">
             <tr>
+              <th class="px-4 py-2.5 text-center w-36 min-w-[135px] whitespace-nowrap">Strategy number</th>
               <th class="px-4 py-2.5">Entry</th>
               <th class="px-4 py-2.5">Exit</th>
               <th class="px-4 py-2.5 text-right">Margin</th>
-              <th class="px-4 py-2.5">Strategy</th>
+              <th class="px-2 py-2.5 text-center w-28">Strategy</th>
               <th class="px-4 py-2.5 text-right">Profit_Booked</th>
               <th class="px-3 py-2.5 text-center w-12">Del</th>
             </tr>
@@ -1624,10 +1625,11 @@
 
       const tbody = document.getElementById("tradesTableBody");
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500 text-sm">No trades match the current filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500 text-sm">No trades match the current filter.</td></tr>`;
         return;
       }
-      tbody.innerHTML = rows.map(t => {
+      tbody.innerHTML = rows.map((t, idx) => {
+        const sNo = rows.length - idx;
         const pnlCls = t.pnl > 0 ? "text-emerald-700 font-bold" : (t.pnl < 0 ? "text-rose-700 font-bold" : "text-slate-600");
         const stratColors = {
           "Sell PE": "bg-sky-100 text-sky-800",
@@ -1639,10 +1641,11 @@
         const sCls = stratColors[t.strategy] || "bg-slate-100 text-slate-800";
         return `
           <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-2 text-center whitespace-nowrap tabular-nums font-semibold text-slate-500 w-36 min-w-[135px]">${sNo}</td>
             <td class="px-4 py-2 whitespace-nowrap tabular-nums text-slate-700">${fmtDisplayDate(t.entry)}</td>
             <td class="px-4 py-2 whitespace-nowrap tabular-nums text-slate-700">${fmtDisplayDate(t.exit)}</td>
             <td class="px-4 py-2 whitespace-nowrap text-right tabular-nums text-slate-700">${fmtNum(t.margin)}</td>
-            <td class="px-4 py-2 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-md text-xs font-semibold ${sCls}">${t.strategy}</span></td>
+            <td class="px-2 py-2 text-center whitespace-nowrap w-28"><span class="inline-flex justify-center px-2 py-0.5 rounded-md text-xs font-semibold ${sCls}">${t.strategy}</span></td>
             <td class="px-4 py-2 whitespace-nowrap text-right tabular-nums ${pnlCls}">${fmtSigned(t.pnl)}</td>
             <td class="px-3 py-2 text-center">
               <button type="button" data-del-id="${t.id}" class="del-trade-btn text-slate-400 hover:text-rose-600 font-bold text-sm px-1.5" title="Remove trade">&times;</button>

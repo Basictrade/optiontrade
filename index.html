@@ -602,7 +602,6 @@
       </script>
     
 
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sensibull Trading Journal Dashboard</title>
@@ -802,6 +801,32 @@
       </div>
     </section>
 
+    <!-- Selected Day / Filtered Trades Detail Table -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="tableHeading" class="text-base font-bold text-slate-900">Closed Trades Detail (125)</h2>
+          <p id="tableSubheading" class="text-xs text-slate-500">Click any calendar day box or chart bar to filter to a specific day.</p>
+        </div>
+        <button type="button" id="clearDayBtn" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">Clear Day Filter</button>
+      </div>
+      <div class="overflow-x-auto max-h-96 overflow-y-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-900 text-white text-xs uppercase tracking-wider sticky top-0">
+            <tr>
+              <th class="px-4 py-2.5">Entry</th>
+              <th class="px-4 py-2.5">Exit</th>
+              <th class="px-4 py-2.5 text-right">Margin</th>
+              <th class="px-4 py-2.5">Strategy</th>
+              <th class="px-4 py-2.5 text-right">Profit_Booked</th>
+              <th class="px-3 py-2.5 text-center w-12">Del</th>
+            </tr>
+          </thead>
+          <tbody id="tradesTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Main Visual Row: Graph 1 (Horizontal P&L) + Section 2 (Monthly Calendar) -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
 
@@ -872,31 +897,6 @@
       </div>
     </section>
 
-    <!-- Selected Day / Filtered Trades Detail Table -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 id="tableHeading" class="text-base font-bold text-slate-900">Closed Trades Detail (125)</h2>
-          <p id="tableSubheading" class="text-xs text-slate-500">Click any calendar day box or chart bar to filter to a specific day.</p>
-        </div>
-        <button type="button" id="clearDayBtn" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">Clear Day Filter</button>
-      </div>
-      <div class="overflow-x-auto max-h-96 overflow-y-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-900 text-white text-xs uppercase tracking-wider sticky top-0">
-            <tr>
-              <th class="px-4 py-2.5">Entry</th>
-              <th class="px-4 py-2.5">Exit</th>
-              <th class="px-4 py-2.5 text-right">Margin</th>
-              <th class="px-4 py-2.5">Strategy</th>
-              <th class="px-4 py-2.5 text-right">Profit_Booked</th>
-              <th class="px-3 py-2.5 text-center w-12">Del</th>
-            </tr>
-          </thead>
-          <tbody id="tradesTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
   </div>
 
   <!-- Update / Add Trades Modal -->
@@ -1938,7 +1938,6 @@
       showToast("Restored original 121 trades");
     });
 
-
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -2156,7 +2155,6 @@
       renderLivePositions();
       showToast(`Added live position: ${name}`);
     });
-
 
     // --- Read-only Live Feed (Cloudflare Worker / Zerodha Kite Personal API) ---
     let livePollTimer = null;
@@ -2403,7 +2401,6 @@
       }, finishAppearMs + holdMs + fadeMs);
     })();
   </script>
-
 
       <script>
         (function() {

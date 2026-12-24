@@ -2262,7 +2262,11 @@
         });
 
         const newKiteOnly = kitePositions
-          .filter(k => !matchedKiteSymbols.has(String(k.symbol || "").toUpperCase()))
+          .filter(k => {
+            const qty = k.quantity !== undefined ? Number(k.quantity) : Number(k.qty || 0);
+            if (!qty || qty === 0) return false;
+            return !matchedKiteSymbols.has(String(k.symbol || "").toUpperCase());
+          })
           .map(k => ({
             ...k,
             source: "kite",

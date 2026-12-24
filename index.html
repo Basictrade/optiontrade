@@ -2365,17 +2365,20 @@
         return span;
       });
 
-      // Measure natural widths so each word smoothly expands from center and pushes previous words left symmetrically
+      // Measure natural widths with transform reset to none so getBoundingClientRect() isn't scaled down by 0.05
       const naturalWidths = spans.map((span) => {
         const prevMax = span.style.maxWidth;
+        const prevTransform = span.style.transform;
         const prevTrans = span.style.transition;
         span.style.transition = "none";
         span.style.maxWidth = "none";
-        const w = span.getBoundingClientRect().width;
+        span.style.transform = "none";
+        const w = Math.max(span.scrollWidth, span.getBoundingClientRect().width);
         span.style.maxWidth = prevMax;
+        span.style.transform = prevTransform;
         void span.offsetWidth; // force reflow
         span.style.transition = prevTrans;
-        return Math.ceil(w) + 2;
+        return Math.ceil(w) + 4;
       });
 
       const stepMs = 600;

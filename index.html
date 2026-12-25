@@ -848,20 +848,26 @@
     <!-- Main Visual Row: Graph 1 (Horizontal P&L) + Section 2 (Monthly Calendar) -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
 
-      <!-- 1. Profit & Loss Horizontal Bar Chart -->
+      <!-- 1. Margin vs Profit & Loss (Diverging Center-Line Bar Chart) -->
       <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
         <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">1. Profit &amp; Loss by Day</h2>
-            <p class="text-xs text-slate-500">X-axis: Profit / Loss value · Y-axis: Day of month (click bar to inspect)</p>
+            <h2 class="text-base font-bold text-slate-900">1. Margin &amp; Profit / Loss by Day</h2>
+            <p class="text-xs text-slate-500"><span class="text-blue-700 font-semibold">← Left: Margin Used</span> · <span class="text-slate-900 font-semibold">Center Line</span> · <span class="text-emerald-700 font-semibold">Right: Profit</span> / <span class="text-rose-700 font-semibold">Loss →</span> (independent scales)</p>
           </div>
-          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
-            <input type="checkbox" id="activeDaysOnly" checked="" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
-            Active days only
-          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Margin aggregation">
+              <button type="button" data-margin-mode="avg" class="margin-mode-btn px-2 py-1 text-[11px] font-semibold rounded-lg transition bg-white text-slate-900 shadow-sm">Avg Margin</button>
+              <button type="button" data-margin-mode="sum" class="margin-mode-btn px-2 py-1 text-[11px] font-semibold rounded-lg transition text-slate-600 hover:text-slate-900">Total Margin</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="activeDaysOnly" checked="" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+              Active days only
+            </label>
+          </div>
         </div>
-        <div id="pnlChartWrap" class="relative flex-1 min-h-[420px] w-full">
-          <canvas id="pnlChart" style="box-sizing: border-box; display: block; height: 1221px; width: 460px;" width="575" height="1526"></canvas>
+        <div id="pnlChartWrap" class="relative flex-1 min-h-[460px] w-full">
+          <canvas id="pnlChart"></canvas>
         </div>
       </div>
 
@@ -892,28 +898,7 @@
       </div>
     </section>
 
-    <!-- 3. Grouped Bar Chart: Margin Used vs Profit / Loss -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">3. Daily Margin Used &amp; Profit / Loss (Grouped Bars)</h2>
-          <p class="text-xs text-slate-500">2 bars side-by-side for each day: <span class="text-blue-700 font-semibold">Margin Used</span> and <span class="text-emerald-700 font-semibold">Profit</span> / <span class="text-rose-700 font-semibold">Loss</span></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Margin aggregation">
-            <button type="button" data-margin-mode="avg" class="margin-mode-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition bg-white text-slate-900 shadow-sm">Avg Margin (per trade)</button>
-            <button type="button" data-margin-mode="sum" class="margin-mode-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition text-slate-600 hover:text-slate-900">Total Margin (sum)</button>
-          </div>
-          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
-            <input type="checkbox" id="dualAxisToggle" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
-            Dual Y-Axis (separate scales)
-          </label>
-        </div>
-      </div>
-      <div class="relative h-[400px] w-full">
-        <canvas id="marginPnlChart" style="box-sizing: border-box; display: block; height: 400px; width: 1190px;" width="1488" height="500"></canvas>
-      </div>
-    </section>
+
 
   </div>
 
@@ -1224,8 +1209,8 @@
       const dayMap = groupByDate(filtered);
       let labels = [];
       let isoList = [];
-      let values = [];
-      let counts = [];
+      let pnlValues = [];
+      let marginValues = [];
 
       if (state.month !== "ALL" && !state.activeDaysOnly) {
         const [y, m] = state.month.split("-").map(Number);
@@ -1235,8 +1220,8 @@
           const g = dayMap.get(iso);
           labels.push(`Day ${d}`);
           isoList.push(iso);
-          values.push(g ? g.pnl : 0);
-          counts.push(g ? g.trades.length : 0);
+          pnlValues.push(g ? g.pnl : 0);
+          marginValues.push(g ? (state.marginMode === "sum" ? g.marginSum : Math.round(g.marginSum / g.trades.length)) : 0);
         }
       } else {
         const dates = Array.from(dayMap.keys()).sort();
@@ -1245,34 +1230,99 @@
           const dayNum = Number(iso.split("-")[2]);
           labels.push(state.month === "ALL" ? fmtShortDate(iso) : `Day ${dayNum}`);
           isoList.push(iso);
-          values.push(g.pnl);
-          counts.push(g.trades.length);
+          pnlValues.push(g.pnl);
+          marginValues.push(state.marginMode === "sum" ? g.marginSum : Math.round(g.marginSum / g.trades.length));
         }
       }
 
-      const colors = values.map(v => v > 0 ? "rgba(16, 185, 129, 0.85)" : (v < 0 ? "rgba(225, 29, 72, 0.85)" : "rgba(148, 163, 184, 0.35)"));
-      const borders = values.map((v, i) => isoList[i] === state.selectedDate ? "#1d4ed8" : (v > 0 ? "#059669" : (v < 0 ? "#be123c" : "#cbd5e1")));
-      const borderWidths = values.map((_, i) => isoList[i] === state.selectedDate ? 2.5 : 1);
+      // Dynamic canvas height so rows never crowd and horizontal labels remain bold & clear
+      const wrap = document.getElementById("pnlChartWrap");
+      if (wrap) {
+        const h = Math.max(460, labels.length * 32 + 90);
+        wrap.style.height = h + "px";
+      }
+
+      // Independent scaling: normalize Margin to [-1, 0] (left of center line) and |P&L| to [0, 1] (right of center line)
+      const maxMargin = Math.max(...marginValues, 1);
+      const maxAbsPnl = Math.max(...pnlValues.map(v => Math.abs(v)), 1);
+
+      const leftNorm = marginValues.map(v => v > 0 ? -(v / maxMargin) : 0);
+      const rightNorm = pnlValues.map(v => v !== 0 ? (Math.abs(v) / maxAbsPnl) : 0);
+
+      const pnlColors = pnlValues.map(v => v > 0 ? "rgba(16, 185, 129, 0.88)" : (v < 0 ? "rgba(225, 29, 72, 0.88)" : "rgba(148, 163, 184, 0.35)"));
+      const pnlBorders = pnlValues.map((v, i) => isoList[i] === state.selectedDate ? "#1d4ed8" : (v > 0 ? "#059669" : (v < 0 ? "#be123c" : "#cbd5e1")));
+      const marginBorders = isoList.map(iso => iso === state.selectedDate ? "#0f172a" : "#1d4ed8");
+
+      const horizontalBarValuePlugin = {
+        id: "horizontalBarValues",
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          ctx.save();
+          ctx.font = "700 9.5px Inter, system-ui, sans-serif";
+          ctx.textBaseline = "middle";
+
+          // Left side: Margin bars (dataset 0)
+          const marginMeta = chart.getDatasetMeta(0);
+          if (marginMeta && !marginMeta.hidden) {
+            marginMeta.data.forEach((bar, i) => {
+              const mVal = marginValues[i];
+              if (!mVal || mVal === 0) return;
+              ctx.fillStyle = "#1d4ed8";
+              ctx.textAlign = "right";
+              ctx.fillText((mVal / 100000).toFixed(1) + "L", bar.x - 5, bar.y);
+            });
+          }
+
+          // Right side: Profit / Loss bars (dataset 1)
+          const pnlMeta = chart.getDatasetMeta(1);
+          if (pnlMeta && !pnlMeta.hidden) {
+            pnlMeta.data.forEach((bar, i) => {
+              const signedVal = pnlValues[i];
+              if (signedVal === 0) return;
+              ctx.fillStyle = signedVal > 0 ? "#047857" : "#be123c";
+              ctx.textAlign = "left";
+              ctx.fillText(fmtSigned(signedVal), bar.x + 5, bar.y);
+            });
+          }
+          ctx.restore();
+        }
+      };
 
       const ctx = document.getElementById("pnlChart").getContext("2d");
       if (pnlChartInstance) pnlChartInstance.destroy();
       pnlChartInstance = new Chart(ctx, {
+        plugins: [horizontalBarValuePlugin],
         type: "bar",
         data: {
           labels,
-          datasets: [{
-            label: "Daily Profit / Loss",
-            data: values,
-            backgroundColor: colors,
-            borderColor: borders,
-            borderWidth: borderWidths,
-            borderRadius: 4,
-          }],
+          datasets: [
+            {
+              label: state.marginMode === "sum" ? "Total Margin Used" : "Avg Margin / Trade",
+              data: leftNorm,
+              backgroundColor: "rgba(37, 99, 235, 0.8)",
+              borderColor: marginBorders,
+              borderWidth: isoList.map(iso => iso === state.selectedDate ? 2.5 : 1),
+              borderRadius: 4,
+              barPercentage: 0.72,
+              categoryPercentage: 0.82,
+            },
+            {
+              label: "Profit / Loss",
+              data: rightNorm,
+              backgroundColor: pnlColors,
+              borderColor: pnlBorders,
+              borderWidth: isoList.map(iso => iso === state.selectedDate ? 2.5 : 1),
+              borderRadius: 4,
+              barPercentage: 0.72,
+              categoryPercentage: 0.82,
+            },
+          ],
         },
         options: {
           indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { left: 4, right: 8, top: 4, bottom: 4 } },
           onClick: (_, elements) => {
             if (elements.length > 0) {
               const iso = isoList[elements[0].index];
@@ -1284,18 +1334,27 @@
             }
           },
           plugins: {
-            legend: { display: false },
+            legend: {
+              display: true,
+              position: "top",
+              labels: { usePointStyle: true, boxWidth: 10, font: { size: 11, weight: "600" } },
+            },
             tooltip: {
               callbacks: {
                 title: (items) => fmtDisplayDate(isoList[items[0].dataIndex]),
                 label: (item) => {
-                  const iso = isoList[item.dataIndex];
-                  const g = dayMap.get(iso);
+                  const idx = item.dataIndex;
+                  const g = dayMap.get(isoList[idx]);
                   if (!g) return "No trades closed";
+                  if (item.datasetIndex === 0) {
+                    const mVal = marginValues[idx];
+                    return `${item.dataset.label}: ${fmtNum(mVal)} (${(mVal / 100000).toFixed(2)}L)`;
+                  }
+                  const rom = marginValues[idx] > 0 ? (g.pnl / marginValues[idx]) * 100 : 0;
                   return [
                     `Net P&L: ${fmtSigned(g.pnl)}`,
                     `Trades: ${g.trades.length} (${g.posCount}W / ${g.negCount}L)`,
-                    `Margin Sum: ${fmtNum(g.marginSum)}`,
+                    `P&L / Margin: ${rom.toFixed(2)}%`,
                   ];
                 },
               },
@@ -1303,17 +1362,34 @@
           },
           scales: {
             x: {
-              title: { display: true, text: "Profit / Loss Value", font: { weight: "700", size: 12 }, color: "#475569" },
+              stacked: true,
+              min: -1.32,
+              max: 1.38,
+              title: {
+                display: true,
+                text: "← Margin Used (own scale)     |     Profit / Loss (own scale) →",
+                font: { weight: "700", size: 11 },
+                color: "#475569",
+              },
               grid: {
                 color: (c) => c.tick.value === 0 ? "#0f172a" : "#e2e8f0",
-                lineWidth: (c) => c.tick.value === 0 ? 1.5 : 1,
+                lineWidth: (c) => c.tick.value === 0 ? 2.5 : 1,
               },
-              ticks: { callback: (v) => fmtLakhs(v), font: { size: 11, weight: "500" } },
+              ticks: {
+                stepSize: 0.5,
+                callback: (v) => {
+                  if (Math.abs(v) < 0.01) return "0";
+                  if (v < 0) return fmtLakhs(Math.abs(v) * maxMargin);
+                  return fmtLakhs(v * maxAbsPnl);
+                },
+                font: { size: 10, weight: "600" },
+                color: (c) => c.tick.value < 0 ? "#1d4ed8" : (c.tick.value > 0 ? "#047857" : "#0f172a"),
+              },
             },
             y: {
-              title: { display: true, text: "Day of Month", font: { weight: "700", size: 12 }, color: "#475569" },
+              stacked: true,
               grid: { display: false },
-              ticks: { font: { size: 12, weight: "600" }, color: "#1e293b", autoSkip: false },
+              ticks: { font: { size: 11, weight: "700" }, color: "#1e293b", autoSkip: false },
             },
           },
         },
@@ -1659,7 +1735,7 @@
         const sCls = stratColors[t.strategy] || "bg-slate-100 text-slate-800";
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="px-4 py-2 text-center whitespace-nowrap tabular-nums font-semibold text-slate-500 w-36 min-w-[135px]">${sNo}</td>
+            <td class="px-4 py-2 text-center whitespace-nowrap tabular-nums font-extrabold ${t.pnl > 0 ? "text-emerald-700" : (t.pnl < 0 ? "text-rose-700" : "text-slate-600")} w-36 min-w-[135px]">${sNo}</td>
             <td class="px-4 py-2 whitespace-nowrap tabular-nums text-slate-700">${fmtDisplayDate(t.entry)}</td>
             <td class="px-4 py-2 whitespace-nowrap tabular-nums text-slate-700">${fmtDisplayDate(t.exit)}</td>
             <td class="px-4 py-2 whitespace-nowrap text-right tabular-nums text-slate-700">${fmtNum(t.margin)}</td>
@@ -1688,7 +1764,6 @@
       renderLivePositions();
       buildPnlChart(filtered);
       buildCalendar();
-      buildMarginPnlChart(filtered);
       buildTradesTable(filtered);
 
       const months = getMonths();
@@ -1736,10 +1811,7 @@
       render();
     });
 
-    document.getElementById("dualAxisToggle").addEventListener("change", (e) => {
-      state.dualAxis = e.target.checked;
-      render();
-    });
+
 
     document.querySelectorAll(".margin-mode-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1783,7 +1855,7 @@
       state.dualAxis = false;
       document.getElementById("strategyFilter").value = "ALL";
       document.getElementById("activeDaysOnly").checked = true;
-      document.getElementById("dualAxisToggle").checked = false;
+
       render();
     });
 

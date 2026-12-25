@@ -828,16 +828,16 @@
         <button type="button" id="clearDayBtn" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">Clear Day Filter</button>
       </div>
       <div class="overflow-x-auto max-h-96 overflow-y-auto">
-        <table class="w-full text-sm text-left">
+        <table class="w-full table-fixed text-sm text-center">
           <thead class="bg-slate-900 text-white text-xs uppercase tracking-wider sticky top-0">
             <tr>
-              <th class="px-4 py-2.5 text-center w-36 min-w-[135px] whitespace-nowrap">Strategy number</th>
-              <th class="px-4 py-2.5">Entry</th>
-              <th class="px-4 py-2.5">Exit</th>
-              <th class="px-4 py-2.5 text-right">Margin</th>
-              <th class="px-2 py-2.5 text-center w-28">Strategy</th>
-              <th class="px-4 py-2.5 text-right">Profit_Booked</th>
-              <th class="px-3 py-2.5 text-center w-12 th-del-col">Del</th>
+              <th class="px-3 py-2.5 text-center whitespace-nowrap">Strategy number</th>
+              <th class="px-3 py-2.5 text-center whitespace-nowrap">Profit_Booked</th>
+              <th class="px-3 py-2.5 text-center whitespace-nowrap">Entry</th>
+              <th class="px-3 py-2.5 text-center whitespace-nowrap">Exit</th>
+              <th class="px-3 py-2.5 text-center whitespace-nowrap">Margin</th>
+              <th class="px-3 py-2.5 text-center whitespace-nowrap">Strategy</th>
+              <th class="px-2 py-2.5 text-center w-14 th-del-col">Del</th>
             </tr>
           </thead>
           <tbody id="tradesTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1735,13 +1735,13 @@
         const sCls = stratColors[t.strategy] || "bg-slate-100 text-slate-800";
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="px-4 py-2 text-center whitespace-nowrap tabular-nums font-extrabold ${t.pnl > 0 ? "text-emerald-700" : (t.pnl < 0 ? "text-rose-700" : "text-slate-600")} w-36 min-w-[135px]">${sNo}</td>
-            <td class="px-4 py-2 whitespace-nowrap tabular-nums text-slate-700">${fmtDisplayDate(t.entry)}</td>
-            <td class="px-4 py-2 whitespace-nowrap tabular-nums text-slate-700">${fmtDisplayDate(t.exit)}</td>
-            <td class="px-4 py-2 whitespace-nowrap text-right tabular-nums text-slate-700">${fmtNum(t.margin)}</td>
-            <td class="px-2 py-2 text-center whitespace-nowrap w-28"><span class="inline-flex justify-center px-2 py-0.5 rounded-md text-xs font-semibold ${sCls}">${t.strategy}</span></td>
-            <td class="px-4 py-2 whitespace-nowrap text-right tabular-nums ${pnlCls}">${fmtSigned(t.pnl)}</td>
-            <td class="px-3 py-2 text-center td-del-col">
+            <td class="px-3 py-2 text-center whitespace-nowrap tabular-nums font-extrabold ${t.pnl > 0 ? "text-emerald-700" : (t.pnl < 0 ? "text-rose-700" : "text-slate-600")}">${sNo}</td>
+            <td class="px-3 py-2 text-center whitespace-nowrap tabular-nums ${pnlCls}">${fmtSigned(t.pnl)}</td>
+            <td class="px-3 py-2 text-center whitespace-nowrap tabular-nums text-slate-700">${fmtDisplayDate(t.entry)}</td>
+            <td class="px-3 py-2 text-center whitespace-nowrap tabular-nums text-slate-700">${fmtDisplayDate(t.exit)}</td>
+            <td class="px-3 py-2 text-center whitespace-nowrap tabular-nums text-slate-700">${fmtNum(t.margin)}</td>
+            <td class="px-3 py-2 text-center whitespace-nowrap"><span class="inline-flex justify-center px-2 py-0.5 rounded-md text-xs font-semibold ${sCls}">${t.strategy}</span></td>
+            <td class="px-2 py-2 text-center w-14 td-del-col">
               <button type="button" data-del-id="${t.id}" class="del-trade-btn text-slate-400 hover:text-rose-600 font-bold text-sm px-1.5" title="Remove trade">&times;</button>
             </td>
           </tr>

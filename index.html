@@ -1232,7 +1232,7 @@
       // Dynamic canvas height so rows never crowd and horizontal labels remain bold & clear
       const wrap = document.getElementById("pnlChartWrap");
       if (wrap) {
-        const h = Math.max(520, labels.length * 32 + 130);
+        const h = Math.max(480, labels.length * 32 + 100);
         wrap.style.height = h + "px";
       }
 
@@ -1331,7 +1331,7 @@
             legend: {
               display: true,
               position: "top",
-              labels: { usePointStyle: true, boxWidth: 18, padding: 18, font: { size: 33, weight: "700" } },
+              labels: { usePointStyle: true, boxWidth: 12, padding: 14, font: { size: 16, weight: "700" } },
             },
             tooltip: {
               callbacks: {

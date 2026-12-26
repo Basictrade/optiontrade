@@ -341,6 +341,29 @@ html[data-theme="light"] .text-slate-500, html[data-theme="light"] .hero-facts d
   50%  { transform: rotateX(-82deg); filter: brightness(0.75); }
   100% { transform: rotateX(0deg); filter: brightness(1); }
 }
+<style id="solidCardsFix">
+/* 100% solid cards + darkish greyish Light theme */
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] section,
+html[data-theme="dark"] .rounded-2xl,
+html[data-theme="dark"] table,
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #0b1017 !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] .bg-white,
+html[data-theme="light"] section,
+html[data-theme="light"] .rounded-2xl,
+html[data-theme="light"] table,
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+  background-color: #cfd6de !important;
+  opacity: 1 !important;
+}
+#bgxCanvas { opacity: 0.12 !important; }
 </style></head>
 <body class="bg-slate-50 text-slate-900 antialiased">
   <!-- Trader backgrounds: canvas + picker -->

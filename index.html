@@ -3409,6 +3409,277 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   window.__yt = { compose: compose, seek: function (t) { playing = false; pos = t; labels(); draw(); }, tl: function () { return tl; }, facts: function () { return F; } };
 })();
   </script>
+<script id="investorPortalScript">
+(function () {
+  const MAX_CAP = 2500000;
+  const BASE = "https://kitelive.omprakash01091947.workers.dev";
+  const TOK_KEY = "sensibull_inv_token_v1";
+  let invMode = "login";
+  let invProfile = null;
+  let deferredPrompt = null;
 
+  // 1. PWA Install Prompt
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.getElementById("pwaInstallBtn");
+    if (btn) btn.classList.remove("hidden");
+  });
+  const installBtn = document.getElementById("pwaInstallBtn");
+  if (installBtn) {
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.classList.add("hidden");
+    });
+  }
+
+  // 2. Auto-calc Qty from Lots (Nifty 1 lot = 75)
+  const lpLots = document.getElementById("lpLots");
+  const lpQty = document.getElementById("lpQty");
+  if (lpLots && lpQty) {
+    lpLots.addEventListener("input", () => {
+      const lots = parseInt(lpLots.value || "0", 10);
+      if (lots > 0) lpQty.value = String(lots * 75);
+    });
+  }
+
+  // 3. View Switcher
+  const navMy = document.getElementById("navMyProfileBtn");
+  const navInv = document.getElementById("navInvestorBtn");
+  const navAll = document.getElementById("navAllInvestorsBtn");
+  const secInv = document.getElementById("investorPortalSection");
+  const secAll = document.getElementById("adminAllInvestorsSection");
+  const masterSections = ["dateBand", "welcomeFloating", "heroSection", "livePositionsSection"];
+
+  function setView(v) {
+    const isMy = v === "my";
+    masterSections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", !isMy);
+    });
+    document.querySelectorAll(".max-w-7xl > section").forEach(sec => {
+      if (sec.id !== "investorPortalSection" && sec.id !== "adminAllInvestorsSection" && !masterSections.includes(sec.id)) {
+        sec.classList.toggle("hidden", !isMy);
+      }
+    });
+    secInv.classList.toggle("hidden", v !== "inv");
+    secAll.classList.toggle("hidden", v !== "all");
+    navMy.className = "flex-1 min-w-[130px] px-3.5 py-2 rounded-xl text-xs font-bold transition " + (isMy ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100");
+    navInv.className = "flex-1 min-w-[150px] px-3.5 py-2 rounded-xl text-xs font-bold transition " + (v === "inv" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100");
+    if (navAll) navAll.classList.toggle("hidden", !isAdmin);
+    if (v === "all") loadAllInvestors();
+  }
+  if (navMy) navMy.addEventListener("click", () => setView("my"));
+  if (navInv) navInv.addEventListener("click", () => { setView("inv"); checkSession(); });
+  if (navAll) navAll.addEventListener("click", () => setView("all"));
+  const refreshBtn = document.getElementById("refreshInvestorsBtn");
+  if (refreshBtn) refreshBtn.addEventListener("click", loadAllInvestors);
+
+  // 4. Investor Sub-Tabs
+  document.querySelectorAll(".inv-sub-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.invSub;
+      ["Overview", "Live", "Invest", "Withdraw"].forEach(k => {
+        document.getElementById("invSub" + k).classList.toggle("hidden", k.toLowerCase() !== t);
+      });
+      document.querySelectorAll(".inv-sub-btn").forEach(b => {
+        b.className = "inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap " + (b.dataset.invSub === t ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100");
+      });
+    });
+  });
+
+  // 5. Auth Tabs
+  document.getElementById("invTabLogin").addEventListener("click", () => {
+    invMode = "login";
+    document.getElementById("invNameWrap").classList.add("hidden");
+    document.getElementById("invAuthSubmitBtn").textContent = "Login to Virtual Profile";
+  });
+  document.getElementById("invTabReg").addEventListener("click", () => {
+    invMode = "register";
+    document.getElementById("invNameWrap").classList.remove("hidden");
+    document.getElementById("invAuthSubmitBtn").textContent = "Create Virtual Profile";
+  });
+
+  document.getElementById("investorAuthForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("invAuthMsg");
+    msg.classList.add("hidden");
+    const payload = {
+      name: document.getElementById("invName").value.trim(),
+      username: document.getElementById("invUsername").value.trim(),
+      password: document.getElementById("invPassword").value,
+    };
+    try {
+      const res = await fetch(`${BASE}/auth/${invMode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { msg.textContent = data.error || "Auth failed"; msg.classList.remove("hidden"); return; }
+      localStorage.setItem(TOK_KEY, data.token);
+      invProfile = data.profile;
+      renderInvestorDash();
+    } catch (_) {
+      msg.textContent = "Offline — could not reach server.";
+      msg.classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("invLogoutBtn").addEventListener("click", () => {
+    localStorage.removeItem(TOK_KEY);
+    invProfile = null;
+    document.getElementById("investorDash").classList.add("hidden");
+    document.getElementById("investorAuthGate").classList.remove("hidden");
+  });
+
+  async function checkSession() {
+    const tok = localStorage.getItem(TOK_KEY);
+    if (!tok) { document.getElementById("investorDash").classList.add("hidden"); document.getElementById("investorAuthGate").classList.remove("hidden"); return; }
+    try {
+      const res = await fetch(`${BASE}/investor/me`, { headers: { Authorization: "Bearer " + tok } });
+      const data = await res.json();
+      if (res.ok && data.ok) { invProfile = data.profile; renderInvestorDash(); }
+    } catch (_) {}
+  }
+
+  function calcInvestorStats(p) {
+    const dep = (p.deposits || []).reduce((s, d) => s + Number(d.amount || 0), 0);
+    const wd = (p.withdrawals || []).reduce((s, w) => s + Number(w.amount || 0), 0);
+    const netInvested = Math.max(0, dep - wd);
+    const ratio = Math.min(1, netInvested / MAX_CAP);
+    const firstDate = (p.deposits && p.deposits.length) ? p.deposits.map(d => d.date).sort()[0] : "9999-12-31";
+    const eligibleTrades = TRADES.filter(t => t.exit >= firstDate);
+    const realizedPnl = eligibleTrades.reduce((s, t) => s + Math.round(Number(t.pnl || 0) * ratio), 0);
+    const liveMargin = OPEN_POSITIONS.reduce((s, pos) => s + Math.round(Number(pos.margin || 0) * ratio), 0);
+    const livePnl = OPEN_POSITIONS.reduce((s, pos) => s + Math.round(calcOpenPnl(pos) * ratio), 0);
+    const cashRemaining = Math.max(0, netInvested + realizedPnl - liveMargin);
+    const pct = netInvested > 0 ? (realizedPnl / netInvested) * 100 : 0;
+    return { dep, wd, netInvested, ratio, eligibleTrades, realizedPnl, liveMargin, livePnl, cashRemaining, pct, firstDate };
+  }
+
+  function renderInvestorDash() {
+    if (!invProfile) return;
+    document.getElementById("investorAuthGate").classList.add("hidden");
+    document.getElementById("investorDash").classList.remove("hidden");
+    document.getElementById("invDashTitle").textContent = `${invProfile.name} (@${invProfile.username})`;
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("invDepDate").value = today;
+    document.getElementById("invWdDate").value = today;
+
+    const st = calcInvestorStats(invProfile);
+    document.getElementById("invKpiInvested").textContent = "₹" + fmtNum(st.netInvested);
+    document.getElementById("invKpiLiveMargin").textContent = "₹" + fmtNum(st.liveMargin);
+    document.getElementById("invKpiCash").textContent = "₹" + fmtNum(st.cashRemaining);
+    document.getElementById("invKpiAvail").textContent = "₹" + fmtNum(st.cashRemaining);
+    document.getElementById("invKpiPnl").textContent = `${fmtSigned(st.realizedPnl)} (${st.pct.toFixed(2)}%)`;
+
+    // Section 1: Strategies table
+    document.getElementById("invTradesTbody").innerHTML = st.eligibleTrades.map((t, i) => {
+      const vPnl = Math.round(t.pnl * st.ratio);
+      return `<tr class="hover:bg-slate-50">
+        <td class="px-3 py-2 font-bold">${st.eligibleTrades.length - i}</td>
+        <td class="px-3 py-2 ${t.pnl >= 0 ? "text-emerald-700" : "text-rose-700"} font-bold">${fmtSigned(t.pnl)}</td>
+        <td class="px-3 py-2 ${vPnl >= 0 ? "text-emerald-700" : "text-rose-700"} font-extrabold">${fmtSigned(vPnl)}</td>
+        <td class="px-3 py-2">${fmtDisplayDate(t.entry)}</td>
+        <td class="px-3 py-2">${fmtDisplayDate(t.exit)}</td>
+        <td class="px-3 py-2">${fmtNum(t.margin)}</td>
+        <td class="px-3 py-2">${t.strategy}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="7" class="p-4 text-slate-500">No mirrored closed trades since your first deposit date.</td></tr>`;
+
+    // Calendar grid showing closed trade count + P&L per date
+    const dayMap = groupByDate(st.eligibleTrades);
+    const months = Array.from(new Set(st.eligibleTrades.map(t => t.exit.slice(0, 7)))).sort().reverse();
+    document.getElementById("invCalendarWrap").innerHTML = months.length ? months.map(ym => {
+      const [y, m] = ym.split("-").map(Number);
+      const days = new Date(y, m, 0).getDate();
+      let cells = "";
+      for (let d = 1; d <= days; d++) {
+        const iso = `${ym}-${String(d).padStart(2, "0")}`;
+        const g = dayMap.get(iso);
+        const vp = g ? Math.round(g.pnl * st.ratio) : 0;
+        const cls = !g ? "bg-slate-50 text-slate-400" : (vp >= 0 ? "bg-emerald-50 border-emerald-300 text-emerald-800" : "bg-rose-50 border-rose-300 text-rose-800");
+        cells += `<div class="rounded-lg border p-1.5 min-h-[52px] ${cls}"><div class="text-[10px] font-bold">${d}</div>${g ? `<div class="text-[10px] font-extrabold">${fmtSigned(vp)}</div><div class="text-[9px]">${g.trades.length} closed</div>` : ""}</div>`;
+      }
+      return `<div><div class="text-xs font-bold mb-1">${getMonthLabel(ym)}</div><div class="grid grid-cols-7 gap-1 min-w-[420px]">${cells}</div></div>`;
+    }).join("") : `<p class="text-xs text-slate-500">Make a virtual deposit to start mirroring trades on your calendar.</p>`;
+
+    // Live Trade Details
+    document.getElementById("invLiveTbody").innerHTML = OPEN_POSITIONS.map(pos => {
+      const vp = Math.round(calcOpenPnl(pos) * st.ratio);
+      const vm = Math.round(Number(pos.margin || 0) * st.ratio);
+      return `<tr>
+        <td class="px-3 py-2 font-semibold">${escapeHtml(pos.name)}<div class="text-[10px] text-slate-500">${escapeHtml(pos.strategy)}</div></td>
+        <td class="px-3 py-2">${escapeHtml(pos.side)}</td>
+        <td class="px-3 py-2">${escapeHtml(pos.expiry || "-")}</td>
+        <td class="px-3 py-2 text-right">${pos.lots ? pos.lots + "L / " : ""}${fmtNum(pos.qty)}</td>
+        <td class="px-3 py-2 text-right">${Number(pos.entryPrice).toFixed(2)}</td>
+        <td class="px-3 py-2 text-right">${Number(pos.ltp).toFixed(2)}</td>
+        <td class="px-3 py-2 text-right">₹${fmtNum(vm)}</td>
+        <td class="px-3 py-2 text-right font-bold ${vp >= 0 ? "text-emerald-700" : "text-rose-700"}">${fmtSigned(vp)}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-500">No active live positions right now.</td></tr>`;
+
+    // Deposits & Withdrawals tables
+    document.getElementById("invDepositsTbody").innerHTML = (invProfile.deposits || []).map(d => `<tr><td class="px-3 py-2">${fmtDisplayDate(d.date)}</td><td class="px-3 py-2 text-right font-bold text-emerald-700">₹${fmtNum(d.amount)}</td></tr>`).join("") || `<tr><td colspan="2" class="p-3 text-slate-500">No deposits yet.</td></tr>`;
+    document.getElementById("invWithdrawalsTbody").innerHTML = (invProfile.withdrawals || []).map(w => `<tr><td class="px-3 py-2">${fmtDisplayDate(w.date)}</td><td class="px-3 py-2 text-right font-bold text-amber-700">₹${fmtNum(w.amount)}</td></tr>`).join("") || `<tr><td colspan="2" class="p-3 text-slate-500">No withdrawals yet.</td></tr>`;
+  }
+
+  document.getElementById("invDepositForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const tok = localStorage.getItem(TOK_KEY);
+    const res = await fetch(`${BASE}/investor/deposit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
+      body: JSON.stringify({ amount: document.getElementById("invDepAmount").value, date: document.getElementById("invDepDate").value }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) return showToast(data.error || "Deposit failed");
+    invProfile = data.profile; e.target.reset(); renderInvestorDash(); showToast("Virtual deposit added");
+  });
+
+  document.getElementById("invWithdrawForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const tok = localStorage.getItem(TOK_KEY);
+    const res = await fetch(`${BASE}/investor/withdraw`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
+      body: JSON.stringify({ amount: document.getElementById("invWdAmount").value, date: document.getElementById("invWdDate").value }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) return showToast(data.error || "Withdrawal failed");
+    invProfile = data.profile; e.target.reset(); renderInvestorDash(); showToast("Withdrawal recorded");
+  });
+
+  async function loadAllInvestors() {
+    const tbody = document.getElementById("adminInvestorsTbody");
+    try {
+      const pin = sessionStorage.getItem("sensibull_admin_pin") || "";
+      const res = await fetch(`${BASE}/investors`, { headers: { "X-Admin-Pin": pin } });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-rose-600">Admin authorization required.</td></tr>`; return; }
+      tbody.innerHTML = (data.investors || []).map(p => {
+        const st = calcInvestorStats(p);
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-bold">${escapeHtml(p.name)} <span class="text-slate-400">(@${escapeHtml(p.username)})</span></td>
+          <td class="px-3 py-2">${fmtDisplayDate(p.createdAt)}</td>
+          <td class="px-3 py-2 text-right font-semibold">₹${fmtNum(st.dep)}</td>
+          <td class="px-3 py-2 text-right">₹${fmtNum(st.wd)}</td>
+          <td class="px-3 py-2 text-right text-sky-700">₹${fmtNum(st.liveMargin)}</td>
+          <td class="px-3 py-2 text-right text-emerald-700">₹${fmtNum(st.cashRemaining)}</td>
+          <td class="px-3 py-2 text-right font-bold ${st.realizedPnl >= 0 ? "text-emerald-700" : "text-rose-700"}">${fmtSigned(st.realizedPnl)}</td>
+          <td class="px-3 py-2 text-right font-extrabold ${st.pct >= 0 ? "text-emerald-700" : "text-rose-700"}">${st.pct.toFixed(2)}%</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-500">No investors registered yet.</td></tr>`;
+    } catch (_) {
+      tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-rose-600">Could not load investors (offline).</td></tr>`;
+    }
+  }
+})();
+</script>
       
 </body></html>

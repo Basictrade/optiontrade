@@ -3722,7 +3722,18 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const amount = Math.round(Number(document.getElementById("invDepAmount").value || 0));
     const date = document.getElementById("invDepDate").value || new Date().toISOString().slice(0, 10);
     if (!amount || amount <= 0) return showToast("Enter a valid amount");
+    if (!invProfile) return showToast("Please log in first");
+
+    // 1. Update local profile immediately so cash & Account Book always reflect it
+    invProfile.deposits = invProfile.deposits || [];
+    invProfile.deposits.push({ amount, date });
+    try { localStorage.setItem("sensibull_inv_profile_v1", JSON.stringify(invProfile)); } catch (_) {}
+    document.getElementById("invDepAmount").value = "";
+    renderInvestorDash();
+
+    // 2. Sync to Cloudflare Worker in the background
     const tok = localStorage.getItem(TOK_KEY);
+    if (!tok) return showToast(`Added ₹${fmtNum(amount)} locally`);
     try {
       const res = await fetch(`${BASE}/investor/deposit`, {
         method: "POST",
@@ -3730,16 +3741,18 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
         body: JSON.stringify({ amount, date }),
       });
       const data = await res.json();
-      if (!res.ok || !data.ok) return showToast(data.error || "Deposit failed");
-      invProfile = data.profile;
+      if (res.ok && data.ok && data.profile) {
+        invProfile = data.profile;
+        try { localStorage.setItem("sensibull_inv_profile_v1", JSON.stringify(invProfile)); } catch (_) {}
+        renderInvestorDash();
+        showToast(`Added ₹${fmtNum(amount)} (synced to cloud)`);
+      } else {
+        showToast(`Added ₹${fmtNum(amount)} locally`);
+      }
     } catch (_) {
-      return showToast("Server offline — deposit not saved");
+      showToast(`Added ₹${fmtNum(amount)} locally (offline)`);
     }
-    document.getElementById("invDepAmount").value = "";
-    renderInvestorDash();
-    showToast(`Added ₹${fmtNum(amount)} to virtual cash & Account Book`);
   });
-
   document.getElementById("invWithdrawForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const tok = localStorage.getItem(TOK_KEY);

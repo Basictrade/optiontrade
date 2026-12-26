@@ -370,10 +370,15 @@ html[data-theme="light"] .text-slate-500, html[data-theme="light"] .hero-facts d
         <button type="button" id="resetFiltersBtn" class="text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition">Reset</button>
         <button type="button" id="gapBtn" aria-pressed="false" class="text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 text-slate-600 transition" title="Leaves out trades closed in the last 30 days, and live positions">Hide last 30 days: Off</button>
         <button type="button" id="roleToggleBtn" class="text-xs font-semibold px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition" title="Switch between Viewer (read-only) and Admin mode">Admin Mode (Lock)</button>
-        <button type="button" id="openAddModalBtn" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">+ Update Trades</button>
+        <button type="button" id="openAddModalBtn" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">+ Update Trades</button><button type="button" id="pwaInstallBtn" class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition">Install App</button>
       </div>
     </header>
-
+<!-- App View Switcher: My Profile vs Investor Virtual Profile vs Admin All Investors -->
+<nav class="bg-white rounded-2xl border border-slate-200 shadow-sm p-1.5 flex flex-wrap gap-1.5" aria-label="App Views">
+  <button type="button" id="navMyProfileBtn" class="flex-1 min-w-[130px] px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition">My Profile (Lalit)</button>
+  <button type="button" id="navInvestorBtn" class="flex-1 min-w-[150px] px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">Investor Login / Virtual Profile</button>
+  <button type="button" id="navAllInvestorsBtn" class="hidden flex-1 min-w-[130px] px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition">All Investors (Admin)</button>
+</nav>
     <!-- Date band: start, days passed, latest date -->
     <section id="dateBand" class="bg-white rounded-2xl border border-slate-200 shadow-sm" aria-label="Trading period">
       <div class="cal-tile"><b id="dbM0">OCT</b><strong id="dbD0">7</strong><span id="dbY0">2026</span></div>

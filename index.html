@@ -586,7 +586,205 @@ html[data-theme="light"] .text-slate-500, html[data-theme="light"] .hero-facts d
 
 
   </div>
+<!-- Investor Virtual Profile Section (Hidden until switched) -->
+<section id="investorPortalSection" class="hidden space-y-5">
+  <div id="investorAuthGate" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 max-w-md mx-auto">
+    <h2 class="text-lg font-bold text-slate-900">Virtual Investor Portal</h2>
+    <p class="text-xs text-slate-500 mt-1">Sign in or register to virtually invest up to ₹25,00,000 and mirror live &amp; closed option strategies.</p>
+    <div class="flex gap-2 mt-4 border-b border-slate-100 pb-2">
+      <button type="button" id="invTabLogin" class="px-3 py-1.5 text-xs font-bold border-b-2 border-slate-900 text-slate-900">Login</button>
+      <button type="button" id="invTabReg" class="px-3 py-1.5 text-xs font-bold border-b-2 border-transparent text-slate-500">Create Account</button>
+    </div>
+    <form id="investorAuthForm" class="mt-4 space-y-3">
+      <div id="invNameWrap" class="hidden">
+        <label for="invName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+        <input id="invName" type="text" placeholder="e.g. Rajesh Kumar" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+      </div>
+      <div>
+        <label for="invUsername" class="block text-xs font-semibold text-slate-700 mb-1">Username or Email</label>
+        <input id="invUsername" type="text" required placeholder="rajesh01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+      </div>
+      <div>
+        <label for="invPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+        <input id="invPassword" type="password" required placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+      </div>
+      <p id="invAuthMsg" class="text-xs text-rose-600 font-medium hidden"></p>
+      <button type="submit" id="invAuthSubmitBtn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">Login to Virtual Profile</button>
+    </form>
+  </div>
 
+  <!-- Logged-In Investor Dashboard -->
+  <div id="investorDash" class="hidden space-y-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900" id="invDashTitle">Investor Profile</h2>
+        <p class="text-xs text-slate-500" id="invDashSub">Max Virtual Investment: ₹25,00,000 · Read-Only Mirrored Trades</p>
+      </div>
+      <button type="button" id="invLogoutBtn" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Logout</button>
+    </div>
+
+    <!-- Investor KPI Cards (Mobile 2-col, Desktop 5-col, no merging) -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <p class="text-[11px] font-semibold text-slate-500">Total Invested</p>
+        <p id="invKpiInvested" class="text-lg font-extrabold tabular-nums text-slate-900 mt-1">₹0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <p class="text-[11px] font-semibold text-slate-500">In Option Live Trade</p>
+        <p id="invKpiLiveMargin" class="text-lg font-extrabold tabular-nums text-sky-700 mt-1">₹0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <p class="text-[11px] font-semibold text-slate-500">Cash Remaining</p>
+        <p id="invKpiCash" class="text-lg font-extrabold tabular-nums text-emerald-700 mt-1">₹0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <p class="text-[11px] font-semibold text-slate-500">Available to Withdraw</p>
+        <p id="invKpiAvail" class="text-lg font-extrabold tabular-nums text-emerald-700 mt-1">₹0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 col-span-2 sm:col-span-1">
+        <p class="text-[11px] font-semibold text-slate-500">My Virtual P&amp;L</p>
+        <p id="invKpiPnl" class="text-lg font-extrabold tabular-nums text-slate-900 mt-1">₹0 (0.0%)</p>
+      </div>
+    </div>
+
+    <!-- Investor Sub-Tabs -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-1.5 flex overflow-x-auto gap-1.5">
+      <button type="button" data-inv-sub="overview" class="inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap">Calendar &amp; Strategies</button>
+      <button type="button" data-inv-sub="live" class="inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">Live Trade Details</button>
+      <button type="button" data-inv-sub="invest" class="inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">Invest Virtual</button>
+      <button type="button" data-inv-sub="withdraw" class="inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">Square Off / Withdraw</button>
+    </div>
+
+    <!-- Sub-Tab: Overview & Calendar + Section 1 Strategies -->
+    <div id="invSubOverview" class="space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <h3 class="text-base font-bold text-slate-900 mb-3">2. My Trading Calendar (Closed Trades Count &amp; P&amp;L)</h3>
+        <div id="invCalendarWrap" class="space-y-3 overflow-x-auto"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">1. Strategies, Entry/Exit Date, Margin &amp; My Virtual P&amp;L</h3>
+        </div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+          <table class="w-full min-w-[700px] text-xs text-center border-collapse">
+            <thead class="bg-slate-900 text-white uppercase sticky top-0">
+              <tr>
+                <th class="px-3 py-2.5">Strategy No.</th>
+                <th class="px-3 py-2.5">Profit (Master)</th>
+                <th class="px-3 py-2.5">My Virtual P&amp;L</th>
+                <th class="px-3 py-2.5">Entry</th>
+                <th class="px-3 py-2.5">Exit</th>
+                <th class="px-3 py-2.5">Margin Used</th>
+                <th class="px-3 py-2.5">Strategy</th>
+              </tr>
+            </thead>
+            <tbody id="invTradesTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-Tab: Live Trade Details -->
+    <div id="invSubLive" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900">Live Trade Details (Mirrored)</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[780px] text-xs text-left border-collapse">
+          <thead class="bg-slate-900 text-white uppercase">
+            <tr>
+              <th class="px-3 py-2.5">Contract / Strategy</th>
+              <th class="px-3 py-2.5">Side</th>
+              <th class="px-3 py-2.5">Expiry</th>
+              <th class="px-3 py-2.5 text-right">Lots / Qty</th>
+              <th class="px-3 py-2.5 text-right">Entry Price</th>
+              <th class="px-3 py-2.5 text-right">Live LTP</th>
+              <th class="px-3 py-2.5 text-right">My Invested Share</th>
+              <th class="px-3 py-2.5 text-right">My Live P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody id="invLiveTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sub-Tab: Invest Virtual -->
+    <div id="invSubInvest" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">Invest Virtual Amount (Max ₹25,00,000)</h3>
+      <form id="invDepositForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+        <div>
+          <label for="invDepAmount" class="block text-xs font-semibold text-slate-700 mb-1">Amount to Invest (₹)</label>
+          <input id="invDepAmount" type="number" min="1" max="2500000" required placeholder="e.g. 500000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+        </div>
+        <div>
+          <label for="invDepDate" class="block text-xs font-semibold text-slate-700 mb-1">Date of Investment</label>
+          <input id="invDepDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+        </div>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Confirm Virtual Deposit</button>
+      </form>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[400px] text-xs text-left border-collapse">
+          <thead class="bg-slate-100 text-slate-700 uppercase">
+            <tr><th class="px-3 py-2">Date</th><th class="px-3 py-2 text-right">Amount Invested</th></tr>
+          </thead>
+          <tbody id="invDepositsTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sub-Tab: Square Off / Withdraw -->
+    <div id="invSubWithdraw" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">Square Off &amp; Partial / Full Withdraw</h3>
+      <form id="invWithdrawForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+        <div>
+          <label for="invWdAmount" class="block text-xs font-semibold text-slate-700 mb-1">Amount to Withdraw (₹)</label>
+          <input id="invWdAmount" type="number" min="1" required placeholder="e.g. 200000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+        </div>
+        <div>
+          <label for="invWdDate" class="block text-xs font-semibold text-slate-700 mb-1">Withdrawal Date</label>
+          <input id="invWdDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+        </div>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">Withdraw Amount</button>
+      </form>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[400px] text-xs text-left border-collapse">
+          <thead class="bg-slate-100 text-slate-700 uppercase">
+            <tr><th class="px-3 py-2">Date</th><th class="px-3 py-2 text-right">Amount Withdrawn</th></tr>
+          </thead>
+          <tbody id="invWithdrawalsTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Admin: All Investors Overview Table -->
+<section id="adminAllInvestorsSection" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+    <div>
+      <h2 class="text-base font-bold text-slate-900">All Virtual Investors (Admin View)</h2>
+      <p class="text-xs text-slate-500">Overview of all registered accounts, invested amounts, dates, P&amp;L, and % return till date.</p>
+    </div>
+    <button type="button" id="refreshInvestorsBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Refresh</button>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[820px] text-xs text-left border-collapse">
+      <thead class="bg-slate-900 text-white uppercase">
+        <tr>
+          <th class="px-3 py-2.5">Investor Name</th>
+          <th class="px-3 py-2.5">Joined / Last Deposit</th>
+          <th class="px-3 py-2.5 text-right">Invested (₹)</th>
+          <th class="px-3 py-2.5 text-right">Withdrawn (₹)</th>
+          <th class="px-3 py-2.5 text-right">In Live Trade</th>
+          <th class="px-3 py-2.5 text-right">Cash Remaining</th>
+          <th class="px-3 py-2.5 text-right">Realized P&amp;L</th>
+          <th class="px-3 py-2.5 text-right">% Profit Till Date</th>
+        </tr>
+      </thead>
+      <tbody id="adminInvestorsTbody" class="divide-y divide-slate-100"></tbody>
+    </table>
+  </div>
+</section>
   <!-- Update / Add Trades Modal -->
   <div id="updateModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px] hidden">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden">

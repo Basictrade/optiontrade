@@ -272,7 +272,44 @@ html[data-theme] .trades-table th, html[data-theme] .trades-table td { padding-l
   html[data-theme] body > .max-w-7xl { padding-left: 8px; padding-right: 8px; }
   html[data-theme] .trades-table tr > :nth-child(3), html[data-theme] .trades-table tr > :nth-child(4), html[data-theme] .trades-table tr > :nth-child(5) { padding-left: 4px; padding-right: 4px; }
 }
-/* ===== Clearer glass: more of the background shows through ===== */
+/* ===== 100% solid cards + darkish greyish Light theme ===== */
+html[data-theme="dark"] { --card: #0b1017; --edge: rgba(255,255,255,.16); }
+html[data-theme="light"] { --card: #cfd6de; --edge: rgba(15,23,42,.22); background: #b8c2cd; }
+html[data-theme="light"] body { color: #18202b; }
+html[data-theme="light"] .bg-white { background-color: #cfd6de !important; }
+html[data-theme="light"] .bg-slate-50, html[data-theme="light"] .bg-slate-50\/60, html[data-theme="light"] .bg-slate-50\/70 { background-color: #c2cad4 !important; }
+html[data-theme="light"] .bg-slate-100 { background-color: #b7c0cb !important; }
+html[data-theme="light"] .bg-slate-200 { background-color: #aab5c2 !important; }
+html[data-theme="light"] input, html[data-theme="light"] select, html[data-theme="light"] textarea { background-color: #dfe5ec !important; color: #141c26 !important; border-color: #8f9cad !important; }
+@media (min-width: 1024px) {
+  html[data-theme="dark"] { --card: #0b1017; }
+  html[data-theme="light"] { --card: #cfd6de; }
+}
+html[data-theme] .max-w-7xl > .bg-white,
+html[data-theme] .max-w-7xl > section > .bg-white,
+html[data-theme] .max-w-7xl > section > .rounded-2xl {
+  background-color: var(--card) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#investorPortalSection .bg-white, #adminAllInvestorsSection.bg-white, #investorPortalSection .bg-white\/80 {
+  background-color: var(--card) !important;
+  border-color: var(--edge) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#bgxBar { cursor: grab; touch-action: none; user-select: none; }
+#bgxBar.bgx-dragging { cursor: grabbing; opacity: 0.94; }
+/* Greenish contrast styling for investor tabs */
+.inv-sub-btn { background-color: #166534; color: #ecfdf5; border: 1px solid #22c55e; }
+.inv-sub-btn:hover { background-color: #15803d; }
+.inv-sub-btn.inv-sub-active { background-color: #052e16; color: #86efac; border: 2px solid #4ade80; }
+html[data-theme="dark"] { --card: rgba(9,13,19,.80); }
+html[data-theme="light"] { --card: rgba(255,255,255,.80); }
+@media (min-width: 1024px) { html[data-theme="dark"] { --card: rgba(9,13,19,.80); } html[data-theme="light"] { --card: rgba(255,255,255,.80); } }
+#bgxBar { cursor: grab; touch-action: none; user-select: none; }
+#bgxBar.bgx-dragging { cursor: grabbing; opacity: 0.92; }
+#investorPortalSection .bg-white, #adminAllInvestorsSection.bg-white, #investorPortalSection .bg-white\/80 { background-color: var(--card) !important; border-color: var(--edge); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 html[data-theme="dark"] { --card: rgba(9,13,19,.52); }
 html[data-theme="light"] { --card: rgba(255,255,255,.66); }
 @media (min-width: 1024px) { html[data-theme="dark"] { --card: rgba(9,13,19,.34); } html[data-theme="light"] { --card: rgba(255,255,255,.52); } }
@@ -653,15 +690,16 @@ html[data-theme="light"] .text-slate-500, html[data-theme="light"] .hero-facts d
     </div>
 
     <!-- Investor Sub-Tabs -->
+    <!-- Investor Sub-Tabs (Invest Virtual moved first, greenish contrast) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-1.5 flex overflow-x-auto gap-1.5">
-      <button type="button" data-inv-sub="overview" class="inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap">Calendar &amp; Strategies</button>
-      <button type="button" data-inv-sub="live" class="inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">Live Trade Details</button>
-      <button type="button" data-inv-sub="invest" class="inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">Invest Virtual</button>
-      <button type="button" data-inv-sub="withdraw" class="inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">Square Off / Withdraw</button>
+      <button type="button" data-inv-sub="invest" class="inv-sub-btn inv-sub-active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">Invest Virtual</button>
+      <button type="button" data-inv-sub="overview" class="inv-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">Calendar &amp; Strategies</button>
+      <button type="button" data-inv-sub="live" class="inv-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">Live Trade Details</button>
+      <button type="button" data-inv-sub="withdraw" class="inv-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">Square Off / Withdraw</button>
     </div>
 
     <!-- Sub-Tab: Overview & Calendar + Section 1 Strategies -->
-    <div id="invSubOverview" class="space-y-5">
+    <div id="invSubOverview" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
         <h3 class="text-base font-bold text-slate-900 mb-3">2. My Trading Calendar (Closed Trades Count &amp; P&amp;L)</h3>
         <div id="invCalendarWrap" class="space-y-3 overflow-x-auto"></div>
@@ -714,7 +752,7 @@ html[data-theme="light"] .text-slate-500, html[data-theme="light"] .hero-facts d
     </div>
 
     <!-- Sub-Tab: Invest Virtual -->
-    <div id="invSubInvest" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+    <div id="invSubInvest" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <h3 class="text-base font-bold text-slate-900">Invest Virtual Amount (Max ₹25,00,000)</h3>
       <form id="invDepositForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
         <div>
@@ -734,6 +772,23 @@ html[data-theme="light"] .text-slate-500, html[data-theme="light"] .hero-facts d
           </thead>
           <tbody id="invDepositsTbody" class="divide-y divide-slate-100"></tbody>
         </table>
+      </div>
+      <div class="pt-3 border-t border-slate-200">
+        <h4 class="text-sm font-bold text-slate-900 mb-2">Account Book (Cash &amp; Invested Ledger)</h4>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[560px] text-xs text-left border-collapse">
+            <thead class="bg-emerald-900 text-emerald-50 uppercase">
+              <tr>
+                <th class="px-3 py-2">Date</th>
+                <th class="px-3 py-2">Type</th>
+                <th class="px-3 py-2">Section</th>
+                <th class="px-3 py-2 text-right">Amount (₹)</th>
+                <th class="px-3 py-2 text-right">Running Balance (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="invLedgerTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -3487,11 +3542,11 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   document.querySelectorAll(".inv-sub-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const t = btn.dataset.invSub;
-      ["Overview", "Live", "Invest", "Withdraw"].forEach(k => {
+      ["Invest", "Overview", "Live", "Withdraw"].forEach(k => {
         document.getElementById("invSub" + k).classList.toggle("hidden", k.toLowerCase() !== t);
       });
       document.querySelectorAll(".inv-sub-btn").forEach(b => {
-        b.className = "inv-sub-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap " + (b.dataset.invSub === t ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100");
+        b.classList.toggle("inv-sub-active", b.dataset.invSub === t);
       });
     });
   });
@@ -3632,19 +3687,57 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     // Deposits & Withdrawals tables
     document.getElementById("invDepositsTbody").innerHTML = (invProfile.deposits || []).map(d => `<tr><td class="px-3 py-2">${fmtDisplayDate(d.date)}</td><td class="px-3 py-2 text-right font-bold text-emerald-700">₹${fmtNum(d.amount)}</td></tr>`).join("") || `<tr><td colspan="2" class="p-3 text-slate-500">No deposits yet.</td></tr>`;
     document.getElementById("invWithdrawalsTbody").innerHTML = (invProfile.withdrawals || []).map(w => `<tr><td class="px-3 py-2">${fmtDisplayDate(w.date)}</td><td class="px-3 py-2 text-right font-bold text-amber-700">₹${fmtNum(w.amount)}</td></tr>`).join("") || `<tr><td colspan="2" class="p-3 text-slate-500">No withdrawals yet.</td></tr>`;
+// Account Book Ledger (Deposits, Withdrawals & Live Margin allocation)
+    const entries = [];
+    (invProfile.deposits || []).forEach(d => entries.push({ date: d.date, type: "Deposit", section: "In Cash", amt: Number(d.amount || 0) }));
+    (invProfile.withdrawals || []).forEach(w => entries.push({ date: w.date, type: "Withdrawal", section: "From Cash", amt: -Number(w.amount || 0) }));
+    entries.sort((a, b) => a.date.localeCompare(b.date));
+    let running = 0;
+    const ledgerRows = entries.map(en => {
+      running += en.amt;
+      const cls = en.amt >= 0 ? "text-emerald-700" : "text-rose-700";
+      return `<tr>
+        <td class="px-3 py-2">${fmtDisplayDate(en.date)}</td>
+        <td class="px-3 py-2 font-semibold">${escapeHtml(en.type)}</td>
+        <td class="px-3 py-2">${escapeHtml(en.section)}</td>
+        <td class="px-3 py-2 text-right font-bold ${cls}">${en.amt >= 0 ? "+" : ""}₹${fmtNum(en.amt)}</td>
+        <td class="px-3 py-2 text-right font-bold">₹${fmtNum(running)}</td>
+      </tr>`;
+    });
+    if (st.liveMargin > 0) {
+      ledgerRows.push(`<tr class="bg-sky-50/40">
+        <td class="px-3 py-2">${fmtDisplayDate(today)}</td>
+        <td class="px-3 py-2 font-semibold">Allocated Margin</td>
+        <td class="px-3 py-2">In Option Live Trade</td>
+        <td class="px-3 py-2 text-right font-bold text-sky-700">₹${fmtNum(st.liveMargin)}</td>
+        <td class="px-3 py-2 text-right font-bold">Cash Left: ₹${fmtNum(st.cashRemaining)}</td>
+      </tr>`);
+    }
+    const ledgerEl = document.getElementById("invLedgerTbody");
+    if (ledgerEl) ledgerEl.innerHTML = ledgerRows.join("") || `<tr><td colspan="5" class="p-3 text-slate-500">No entries yet.</td></tr>`;
   }
 
   document.getElementById("invDepositForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const amount = Math.round(Number(document.getElementById("invDepAmount").value || 0));
+    const date = document.getElementById("invDepDate").value || new Date().toISOString().slice(0, 10);
+    if (!amount || amount <= 0) return showToast("Enter a valid amount");
     const tok = localStorage.getItem(TOK_KEY);
-    const res = await fetch(`${BASE}/investor/deposit`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
-      body: JSON.stringify({ amount: document.getElementById("invDepAmount").value, date: document.getElementById("invDepDate").value }),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) return showToast(data.error || "Deposit failed");
-    invProfile = data.profile; e.target.reset(); renderInvestorDash(); showToast("Virtual deposit added");
+    try {
+      const res = await fetch(`${BASE}/investor/deposit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
+        body: JSON.stringify({ amount, date }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return showToast(data.error || "Deposit failed");
+      invProfile = data.profile;
+    } catch (_) {
+      return showToast("Server offline — deposit not saved");
+    }
+    document.getElementById("invDepAmount").value = "";
+    renderInvestorDash();
+    showToast(`Added ₹${fmtNum(amount)} to virtual cash & Account Book`);
   });
 
   document.getElementById("invWithdrawForm").addEventListener("submit", async (e) => {
@@ -3684,6 +3777,63 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-rose-600">Could not load investors (offline).</td></tr>`;
     }
   }
+})();
+</script>
+<script id="bgxDragScript">
+(function () {
+  const bar = document.getElementById("bgxBar");
+  if (!bar) return;
+  const POS_KEY = "sensibull_bgxbar_pos_v1";
+  let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = false;
+
+  // Restore last dragged position if saved
+  try {
+    const saved = JSON.parse(localStorage.getItem(POS_KEY) || "null");
+    if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+      bar.style.left = Math.min(Math.max(8, saved.left), window.innerWidth - 120) + "px";
+      bar.style.top = Math.min(Math.max(8, saved.top), window.innerHeight - 56) + "px";
+      bar.style.bottom = "auto";
+      bar.style.transform = "none";
+    }
+  } catch (_) {}
+
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return; // keep buttons clickable
+    const rect = bar.getBoundingClientRect();
+    dragging = true;
+    moved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    origLeft = rect.left;
+    origTop = rect.top;
+    bar.classList.add("bgx-dragging");
+    bar.setPointerCapture(e.pointerId);
+  });
+
+  bar.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+    const left = Math.min(Math.max(8, origLeft + dx), window.innerWidth - bar.offsetWidth - 8);
+    const top = Math.min(Math.max(8, origTop + dy), window.innerHeight - bar.offsetHeight - 8);
+    bar.style.left = left + "px";
+    bar.style.top = top + "px";
+    bar.style.bottom = "auto";
+    bar.style.transform = "none";
+  });
+
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    bar.classList.remove("bgx-dragging");
+    if (moved) {
+      const rect = bar.getBoundingClientRect();
+      try { localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top })); } catch (_) {}
+    }
+  };
+  bar.addEventListener("pointerup", endDrag);
+  bar.addEventListener("pointercancel", endDrag);
 })();
 </script>
 </body></html>    

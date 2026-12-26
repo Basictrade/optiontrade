@@ -290,6 +290,20 @@ html[data-theme="light"] .text-slate-500, html[data-theme="light"] .hero-facts d
   html[data-theme] .trades-table tr > :first-child { padding-left: 14px; }
   html[data-theme] .trades-table th { white-space: normal; letter-spacing: 0; vertical-align: middle; line-height: 1.3; }
 }
+</style>
+<style>
+.cal-tile.hot {
+  perspective: 600px;
+  transform-style: preserve-3d;
+}
+.cal-tile.hot.flip-page {
+  animation: calPageFlip 0.14s ease-in-out;
+}
+@keyframes calPageFlip {
+  0%   { transform: rotateX(0deg); }
+  50%  { transform: rotateX(-82deg); filter: brightness(0.75); }
+  100% { transform: rotateX(0deg); filter: brightness(1); }
+}
 </style></head>
 <body class="bg-slate-50 text-slate-900 antialiased">
   <!-- Trader backgrounds: canvas + picker -->
@@ -912,12 +926,82 @@ const TRADES_CLOUD_PIN = "172406";
     }
 
     // ===== Date band: first entry date to the latest closed trade =====
+    let calFlipTimer = null;
+    let calFlipRepeatTimer = null;
+
+    function renderCalTileDate(idx, dateObj) {
+      document.getElementById("dbM" + idx).textContent = SHORT_MONTHS[dateObj.getUTCMonth()].toUpperCase();
+      document.getElementById("dbD" + idx).textContent = dateObj.getUTCDate();
+      document.getElementById("dbY" + idx).textContent = dateObj.getUTCFullYear();
+    }
+
+    function runDateBandFlip(startMs, endMs, totalDays) {
+      if (calFlipTimer) clearInterval(calFlipTimer);
+      const tile = document.querySelector("#dateBand .cal-tile.hot");
+      const daysEl = document.getElementById("dbDays");
+      const wordEl = document.getElementById("dbWord");
+
+      if (totalDays <= 0) {
+        renderCalTileDate(1, new Date(endMs));
+        daysEl.textContent = 0;
+        wordEl.textContent = "days";
+        return;
+      }
+
+      let currentDay = 0;
+      const maxSteps = Math.min(totalDays, 40);
+      const stepMs = 75;
+
+      renderCalTileDate(1, new Date(startMs));
+      daysEl.textContent = 0;
+      wordEl.textContent = "days";
+
+      calFlipTimer = setInterval(() => {
+        currentDay++;
+        const dayOffset = currentDay >= maxSteps
+          ? totalDays
+          : Math.round((currentDay / maxSteps) * totalDays);
+
+        const curDate = new Date(startMs + dayOffset * 864e5);
+        renderCalTileDate(1, curDate);
+        daysEl.textContent = dayOffset;
+        wordEl.textContent = dayOffset === 1 ? "day" : "days";
+
+        if (tile) {
+          tile.classList.remove("flip-page");
+          void tile.offsetWidth;
+          tile.classList.add("flip-page");
+        }
+
+        if (currentDay >= maxSteps) {
+          clearInterval(calFlipTimer);
+          calFlipTimer = null;
+        }
+      }, stepMs);
+    }
+
     function updateDateBand() {
-      const L = visibleTrades(), band = document.getElementById("dateBand"); band.style.display = L.length ? "" : "none"; if (!L.length) return;
-      const a = L.reduce((m, t) => t.entry && t.entry < m ? t.entry : m, L[0].exit), b = L.reduce((m, t) => t.exit > m ? t.exit : m, L[0].exit);
-      const no = iso => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; }, days = Math.round(no(b) - no(a));
-      [[a, 0], [b, 1]].forEach(([iso, i]) => { const [y, m, d] = iso.split("-").map(Number); document.getElementById("dbM" + i).textContent = SHORT_MONTHS[m - 1].toUpperCase(); document.getElementById("dbD" + i).textContent = d; document.getElementById("dbY" + i).textContent = y; });
-      document.getElementById("dbDays").textContent = days; document.getElementById("dbWord").textContent = days === 1 ? "day" : "days";
+      const L = visibleTrades(), band = document.getElementById("dateBand");
+      band.style.display = L.length ? "" : "none";
+      if (!L.length) return;
+
+      const a = L.reduce((m, t) => t.entry && t.entry < m ? t.entry : m, L[0].exit);
+      const b = L.reduce((m, t) => t.exit > m ? t.exit : m, L[0].exit);
+      const toUtcMs = iso => {
+        const [y, m, d] = iso.split("-").map(Number);
+        return Date.UTC(y, m - 1, d);
+      };
+      const startMs = toUtcMs(a);
+      const endMs = toUtcMs(b);
+      const totalDays = Math.round((endMs - startMs) / 864e5);
+
+      renderCalTileDate(0, new Date(startMs));
+      runDateBandFlip(startMs, endMs, totalDays);
+
+      if (calFlipRepeatTimer) clearInterval(calFlipRepeatTimer);
+      calFlipRepeatTimer = setInterval(() => {
+        runDateBandFlip(startMs, endMs, totalDays);
+      }, 15000);
     }
 
     function updateKPIs(filtered) {

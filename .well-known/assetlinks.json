@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.basictrade.twa",
+        "sha256_cert_fingerprints": ["E4:7B:93:78:6E:D8:F8:05:31:D4:DA:11:A5:5E:AA:86:03:A8:57:AB:D6:81:2E:CF:A3:C7:90:50:F2:83:95:B0"]
+      }
+    }]

@@ -474,6 +474,14 @@ html[data-theme] .ip .trades-table th { text-align: center; } html[data-theme] .
 @media (max-width: 640px) { .ip .ip-axis th, .ip .ip-axis td { font-size: 11.5px; } .ip .ip-axis tbody th { font-size: 12px; padding-left: 10px; } .ip-axis td.r, .ip .ip-axis thead th.r { padding-left: 5px; padding-right: 6px; } .ip-axis th small { font-size: 10.5px; } .ip .ip-axis th.ax { font-size: 9.5px; } }
 @media (max-width: 640px) { [data-cal] { margin: 0 -10px; } [data-cal] .cal-day { padding: 3px 2px; min-width: 0; } [data-cal] .cal-day .font-extrabold { font-size: 9px; letter-spacing: -.045em; } }
 .ip-grow { display: flex; flex-direction: column; } .ip-grow .ip-chart { flex: 1; }
+/* magnifying glass over the tab */
+#tourLens { position: fixed; left: 0; top: 0; z-index: 56; width: 160px; height: 160px; pointer-events: none; }
+#tourLens .glass { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--card); border: 9px solid #ffc83d; box-shadow: 0 6px 18px rgba(5,10,18,.5), inset 0 0 0 1.5px rgba(8,14,24,.45), inset 0 8px 14px rgba(255,255,255,.22); }
+#tourLens .glass::after { content: ""; position: absolute; left: 24px; top: 14px; width: 50px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.4); transform: rotate(-32deg); }
+#tourLens b { position: absolute; left: 50%; top: 50%; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--ink); }
+#tourLens .grip { position: absolute; left: 132px; top: 4px; width: 100px; height: 26px; border-radius: 13px; background: linear-gradient(#a8681c, #6d4010); border: 1.5px solid #ffe09a; transform-origin: 0 50%; transform: rotate(-45deg); }
+#appVersion { text-align: center; font-size: 12px; color: var(--mute); padding: 0 12px 14px; }
+#tourLens.flip .grip { left: auto; right: 132px; transform-origin: 100% 50%; transform: rotate(45deg); }
 </style></head>
 <body class="bg-slate-50 text-slate-900 antialiased">
   <!-- Trader backgrounds: canvas + picker -->
@@ -895,6 +903,7 @@ html[data-theme] .ip .trades-table th { text-align: center; } html[data-theme] .
     </div>
   </div>
 
+  <p id="appVersion">Version 27 Dec 2026, 11:39</p>
   <!-- Helper -->
   <button type="button" id="botBtn" aria-expanded="false" aria-controls="botPane" aria-label="Ask a question about this app"><span id="botHi" aria-hidden="true">Ask me</span><span class="jump"><svg class="chute" viewBox="0 0 140 110" aria-hidden="true"><g fill="none" stroke="#7d8ba0" stroke-width="1.500"><path d="M7 51L56 108M38 51L62 108M70 51v48M102 51L78 108M133 51L84 108"/></g><g stroke="#0b2a5c" stroke-width="1.500" stroke-linejoin="round"><path d="M6 52C6 20 36 2 70 2 50 12 38 30 38 52 22 43 22 43 6 52z" fill="#0065ff"/><path d="M38 52C38 30 50 12 70 2v50C54 43 54 43 38 52z" fill="#fff"/><path d="M102 52C102 30 90 12 70 2v50C86 43 86 43 102 52z" fill="#00d9b4"/><path d="M134 52C134 20 104 2 70 2 90 12 102 30 102 52 118 43 118 43 134 52z" fill="#0065ff"/></g></svg><canvas class="robot" id="robotWalk" width="200" height="205" aria-hidden="true"></canvas></span></button>
   <div id="botPane" role="dialog" aria-label="Ask about this app" hidden>
@@ -906,6 +915,7 @@ html[data-theme] .ip .trades-table th { text-align: center; } html[data-theme] .
   <!-- First 30 seconds -->
   <div id="tour" hidden>
     <div id="tourVeil"></div><div id="tourRing"></div>
+    <div id="tourLens" aria-hidden="true"><i class="grip"></i><span class="glass"><b></b></span></div>
     <div id="tourBox" role="dialog" aria-label="Create your virtual portfolio"><b>Click here and create your virtual portfolio</b>Add virtual funds. The amount will be used for option trading, and you can see your profit / loss portfolio here.<button type="button" id="tourSkip">Skip</button></div>
   </div>
   <dialog id="pinDialog" class="ip"><form method="dialog" id="pinForm">
@@ -4253,11 +4263,15 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   setAct("gone"); clockIn = FADE; bot.style.transform = "translate(0,-300px)"; stillUI(); requestAnimationFrame(walk);
   function forgetChat() { log.innerHTML = ""; pane.hidden = true; bot.classList.remove("open"); bot.setAttribute("aria-expanded", "false"); }
 
-  // ---------- first 30 seconds: everything is dimmed and blurred except the Investors portfolio tab ----------
+  // ---------- first 15 seconds: everything is dimmed and blurred except the Investors portfolio tab ----------
   function startTour() {
-    const tour = $("tour"), tabBtn = $("navInvestorBtn"), SHOW = 30; let left = SHOW, last = performance.now(), on = true;
+    const tour = $("tour"), tabBtn = $("navInvestorBtn"), SHOW = 15; let left = SHOW, last = performance.now(), on = true;
     tour.hidden = false;
-    function end() { if (!on) return; on = false; tour.hidden = true; document.removeEventListener("keydown", key); }
+    // short screens: slide the page up just enough for the glass, the message and Skip to fit
+    let moved = 0; const t0 = tabBtn.getBoundingClientRect(), over = (t0.top + t0.bottom) / 2 + 98 + $("tourBox").offsetHeight + 12 - innerHeight;
+    if (over > 0) { const was = scrollY; window.scrollBy(0, Math.min(over, Math.max(0, t0.top - 90))); moved = scrollY - was; }
+    const restAt = scrollY;
+    function end() { if (!on) return; on = false; tour.hidden = true; if (moved && scrollY === restAt) window.scrollBy(0, -moved); document.removeEventListener("keydown", key); }
     const key = e => { if (e.key === "Escape") end(); };
     document.addEventListener("keydown", key);
     tabBtn.addEventListener("click", end);
@@ -4271,8 +4285,14 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       const hole = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${x0}px ${y0}px, ${x1}px ${y0}px, ${x1}px ${y1}px, ${x0}px ${y1}px, ${x0}px ${y0}px)`;
       $("tourVeil").style.clipPath = hole; $("tourVeil").style.webkitClipPath = hole;
       Object.assign($("tourRing").style, { left: x0 + "px", top: y0 + "px", width: x1 - x0 + "px", height: y1 - y0 + "px" });
+      // magnifying glass: glides along the tab and shows the words under it larger
+      const lens = $("tourLens"), word = lens.querySelector("b"), size = lens.offsetWidth, ZOOM = 2.7, centre = (r.left + r.right) / 2;
+      const reach = Math.max(0, Math.min(r.width / 2 - 26, 78)), lx = Math.min(innerWidth - size / 2 + 14, centre + (calm.matches ? 0 : Math.sin((SHOW - left) * 1.15) * reach)), ly = (r.top + r.bottom) / 2;
+      lens.classList.toggle("flip", centre > innerWidth / 2);                     // handle points to the side with room
+      if (word.textContent !== tabBtn.textContent.trim()) word.textContent = tabBtn.textContent.trim();
+      lens.style.transform = `translate(${(lx - size / 2).toFixed(1)}px,${(ly - size / 2).toFixed(1)}px)`; word.style.transform = `translate(-50%,-50%) translateX(${((centre - lx) * ZOOM).toFixed(1)}px) scale(${ZOOM})`;
       const mid = (r.left + r.right) / 2, bxLeft = Math.min(innerWidth - w - 12, Math.max(12, mid - w / 2));
-      box.style.left = bxLeft + "px"; box.style.top = y1 + 16 + "px"; box.style.setProperty("--tip", Math.min(w - 26, Math.max(26, mid - bxLeft)) + "px");
+      box.style.left = bxLeft + "px"; box.style.top = Math.max(y1 + 16, Math.min(ly + size / 2 + 18, innerHeight - box.offsetHeight - 10)) + "px"; box.style.setProperty("--tip", Math.min(w - 26, Math.max(26, mid - bxLeft)) + "px");
       const n = Math.ceil(left); if (box.dataset.n !== String(n)) { box.dataset.n = n; $("tourSkip").textContent = `Skip (${n})`; }
       requestAnimationFrame(frame);
     })();
@@ -4280,7 +4300,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
 
   setMode(get("sensibull_inv_last_login") ? "login" : "register");
   setView(get(VIEW_KEY) === "inv" ? "inv" : "my");
-  if (view === "my" && !isAdmin && !get(TOK_KEY)) startTour();      // new visitors only: not the admin, not someone already logged in
+  if (view === "my") startTour();      // every time the app opens on Lalit's page, for everyone
 })();
 </script>
 

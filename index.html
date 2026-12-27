@@ -473,6 +473,7 @@ html[data-theme] .ip .trades-table th { text-align: center; } html[data-theme] .
 .ip .ip-axis th.ax { padding: 10px 0; } .ip-axis th.ax { display: table-cell; } .ip-axis th.ax span { display: inline-block; width: 33.33%; text-align: center; } .ip-axis th.ax span:first-child { text-align: left; } .ip-axis th.ax span:last-child { text-align: right; }
 @media (max-width: 640px) { .ip .ip-axis th, .ip .ip-axis td { font-size: 11.5px; } .ip .ip-axis tbody th { font-size: 12px; padding-left: 10px; } .ip-axis td.r, .ip .ip-axis thead th.r { padding-left: 5px; padding-right: 6px; } .ip-axis th small { font-size: 10.5px; } .ip .ip-axis th.ax { font-size: 9.5px; } }
 @media (max-width: 640px) { [data-cal] { margin: 0 -10px; } [data-cal] .cal-day { padding: 3px 2px; min-width: 0; } [data-cal] .cal-day .font-extrabold { font-size: 9px; letter-spacing: -.045em; } }
+.ip-grow { display: flex; flex-direction: column; } .ip-grow .ip-chart { flex: 1; }
 </style></head>
 <body class="bg-slate-50 text-slate-900 antialiased">
   <!-- Trader backgrounds: canvas + picker -->
@@ -3702,10 +3703,11 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
 
   // ---------- the sums ----------
   // Only positions the admin adds AFTER an investment run in that investor's portfolio.
-  // Share of a trade = money invested at the moment it was opened / 25 lakh.
+  // Carbon copy: enough money for the margin = the very same trade. Less money = the same trade, cut to the size that money covers.
   // Profit is withdrawn before invested money, so taking out profit does not shrink the share.
   const endOfDay = d => Date.parse(String(d).slice(0, 10) + "T23:59:59+05:30");
   const when = d => { d = String(d || ""); return (d.length > 10 ? Date.parse(d) : NaN) || endOfDay(d) || 0; };   // no time saved: counts from the next day
+  const copyOf = (t, money) => money <= 0 ? 0 : Math.min(1, money / (Number(t.margin) > 0 ? Number(t.margin) : MAX_CAP));
   function account(p) {
     const today = localToday(), joined = p.createdAt ? (Date.parse(p.createdAt) || Number(p.createdAt) || 0) : 0;
     const deps = (p.deposits || []).map((d, i) => { const at = Math.max(when(d.date), joined); return { i, amount: Number(d.amount) || 0, raw: String(d.date || ""), at, date: istDay(at) }; });
@@ -3715,15 +3717,15 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     deps.forEach(d => { d.later = !d.cancelled && d.date > today; });
     const D = deps.filter(d => !d.cancelled && !d.later), W = wds.filter(w => !w.cancelled);
     const trades = TRADES.map(t => ({ t, share: 0, pnl: 0 })), live = OPEN_POSITIONS.map(t => ({ t, share: 0 }));
-    let P = 0, B = 0, realised = 0, won = 0, lost = 0; const line = [], firstAt = D.length ? Math.min(...D.map(d => d.at)) : null, first = D.length ? istDay(firstAt) : null;
+    let P = 0, B = 0, put = 0, realised = 0, won = 0, lost = 0; const line = [], firstAt = D.length ? Math.min(...D.map(d => d.at)) : null, first = D.length ? istDay(firstAt) : null;
     const ev = [];
-    D.forEach(x => ev.push([x.at, 0, () => { P += x.amount; }]));
-    trades.concat(live).filter(x => x.t.openedAt).forEach(x => ev.push([x.t.openedAt, 1, () => { x.share = Math.min(1, P / MAX_CAP); }]));
+    D.forEach(x => ev.push([x.at, 0, () => { P += x.amount; put += x.amount; }]));
+    trades.concat(live).filter(x => x.t.openedAt).forEach(x => ev.push([x.t.openedAt, 1, () => { x.share = copyOf(x.t, P); }]));
     trades.filter(x => x.t.openedAt).forEach(x => ev.push([Math.max(x.t.openedAt, x.t.closedAt || endOfDay(x.t.exit)), 2, () => { if (!x.share) return; x.pnl = Math.round(x.t.pnl * x.share); B += x.pnl; realised += x.pnl; if (x.pnl > 0) won += x.pnl; else lost += x.pnl; }]));
-    W.forEach(x => ev.push([x.at, 3, () => { const fromProfit = Math.min(x.amount, Math.max(0, B)); B -= fromProfit; P -= x.amount - fromProfit; if (P + B < 1) { P = 0; B = 0; } }]));
-    const mark = d => { const last = line[line.length - 1], pt = { d, value: P + B, put: P }; if (last && last.d === d) line[line.length - 1] = pt; else line.push(pt); };
+    W.forEach(x => ev.push([x.at, 3, () => { put -= x.amount; const fromProfit = Math.min(x.amount, Math.max(0, B)); B -= fromProfit; P -= x.amount - fromProfit; if (P + B < 1) { P = 0; B = 0; } }]));
+    const mark = d => { const last = line[line.length - 1], pt = { d, value: P + B, put: Math.max(0, put) }; if (last && last.d === d) line[line.length - 1] = pt; else line.push(pt); };
     ev.sort((x, y) => x[0] - y[0] || x[1] - y[1]).forEach(e => { e[2](); if (first && e[0] >= firstAt) mark(istDay(e[0]) > today ? today : istDay(e[0])); });
-    const now = Math.min(1, P / MAX_CAP); live.forEach(x => { x.share = Math.min(x.share, now); x.pnl = Math.round(calcOpenPnl(x.t) * x.share); x.margin = Math.round((Number(x.t.margin) || 0) * x.share); });
+    live.forEach(x => { x.share = Math.min(x.share, copyOf(x.t, P)); x.pnl = Math.round(calcOpenPnl(x.t) * x.share); x.margin = Math.round((Number(x.t.margin) || 0) * x.share); });
     const mine = live.filter(x => x.share > 0), livePnl = mine.reduce((s, x) => s + x.pnl, 0);
     const equity = P + B, locked = Math.min(equity, mine.reduce((s, x) => s + x.margin, 0)), cash = Math.max(0, equity - locked);
     const closed = trades.filter(x => x.share > 0), sum = l => l.reduce((s, x) => s + x.amount, 0), invested = sum(D), withdrawn = sum(W);
@@ -3731,7 +3733,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const n = first ? Math.max(0, Math.round((Date.parse(today) - Date.parse(first)) / 864e5)) : 0;
     const usedSince = d => closed.concat(mine).some(x => x.t.openedAt >= d.at);
     if (first) { mark(today); line[line.length - 1].value += livePnl; }
-    return { deps, wds, closed, mine, invested, withdrawn, principal: P, equity, locked, cash, realised, won, lost, livePnl, net, pct, days: n, yearly: n >= 30 ? pct * 365 / n : null, first, line, usedSince, value: equity + livePnl, room: Math.max(0, MAX_CAP - P - sum(deps.filter(d => d.later))) };
+    return { deps, wds, closed, mine, invested, withdrawn, current: P + B < 1 ? 0 : Math.max(0, invested - withdrawn), principal: P, equity, locked, cash, realised, won, lost, livePnl, net, pct, days: n, yearly: n >= 30 ? pct * 365 / n : null, first, line, usedSince, value: equity + livePnl, room: Math.min(MAX_CAP, Math.max(0, MAX_CAP - (invested - withdrawn) - sum(deps.filter(d => d.later)))) };
   }
   const yearText = a => a.yearly == null ? "After 30 days" : pc(a.yearly);
   const optType = t => (String(t.name || "").match(/\b(CE|PE)\b/i) || String(t.strategy || "").match(/\b(CE|PE)\b/i) || ["-"])[0].toUpperCase().replace("CE", "Call").replace("PE", "Put");
@@ -3766,17 +3768,17 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       <div class="ip-two">
         <div class="ip-card"><h3>Profit and loss statement</h3><table class="ip-state"><tbody>
           ${row("Started on", day(a.first))}${row("Up to", `${day(today)} (${a.days} days)`)}
-          ${row("Invested amount", rs(a.invested))}${a.withdrawn ? row("Withdrawn", rs(a.withdrawn)) : ""}
+          ${a.withdrawn ? row("Funds added", rs(a.invested)) + row("Withdrawn", "-" + rs(a.withdrawn)) : ""}${row(a.withdrawn ? "Invested amount now" : "Invested amount", rs(a.current))}
           ${row("Profit from winning trades", srs(a.won), tone(a.won))}${row("Loss from losing trades", srs(a.lost), tone(a.lost))}
           ${a.mine.length ? row("Live trades right now", srs(a.livePnl), tone(a.livePnl)) : ""}
           ${row("Portfolio value now", rs(a.value))}
           ${row(`Actual profit or loss: ${plusMinus.toLowerCase()}`, srs(a.net), tone(a.net), "total")}
-          ${row("Return so far", pc(a.pct), tone(a.net))}${row("Return per year at this pace", yearText(a), a.yearly == null ? "" : tone(a.net))}
+          ${row(a.withdrawn ? "Return so far, on funds added" : "Return so far", pc(a.pct), tone(a.net))}${row("Return per year at this pace", yearText(a), a.yearly == null ? "" : tone(a.net))}
         </tbody></table><p class="ip-note" style="margin-top:10px">The yearly figure only stretches the result so far over 365 days. It is not a promise.</p></div>
-        <div class="ip-card"><h3>Portfolio value against money put in</h3><div class="ip-chart"><canvas role="img" aria-label="Portfolio value ${rs(a.value)} against ${rs(a.principal)} put in"></canvas></div></div>
+        <div class="ip-card ip-grow"><h3>Portfolio value against money put in</h3><div class="ip-chart"><canvas role="img" aria-label="Portfolio value ${rs(a.value)} against ${rs(a.current)} put in"></canvas></div></div>
       </div>${axisCard}`;
 
-    const liveRows = a.mine.map(({ t, pnl, margin }) => `<tr><td><b>${esc(t.name || t.strategy)}</b><small>${esc(t.strategy || "")}</small></td><td>${optType(t)}</td><td>${sideOf(t)}</td><td>${day(t.expiry)}</td><td class="r">${t.lots ? esc(t.lots) : "-"}</td><td class="r">${price(t.entryPrice)}</td><td class="r">${price(t.ltp)}</td><td>${day(t.entryDate)}</td><td class="r">${rs(margin)}</td><td class="r ${tone(pnl)}"><b>${srs(pnl)}</b></td></tr>`).join("");
+    const liveRows = a.mine.map(({ t, pnl, margin, share }) => `<tr><td><b>${esc(t.name || t.strategy)}</b><small>${esc(t.strategy || "")}</small></td><td>${optType(t)}</td><td>${sideOf(t)}</td><td>${day(t.expiry)}</td><td class="r">${t.lots ? esc(t.lots) : "-"}</td><td class="r">${price(t.entryPrice)}</td><td class="r">${price(t.ltp)}</td><td>${day(t.entryDate)}</td><td class="r">${rs(margin)}<small>${share >= 1 ? "full copy" : (share * 100).toFixed(1) + "% copy"}</small></td><td class="r ${tone(pnl)}"><b>${srs(pnl)}</b></td></tr>`).join("");
     // same closed-trades table as Lalit's page, with this investor's own share of profit and margin
     const picked = box.dataset.day || "", dayTrades = a.closed.map((x, i) => ({ ...x, no: a.closed.length - i })).filter(x => !picked || x.t.exit === picked);
     const chip = { "Sell PE": "bg-sky-100 text-sky-800", "Sell CE": "bg-orange-100 text-orange-800", "Long Straddle": "bg-amber-100 text-amber-800", "Matrix": "bg-teal-100 text-teal-800", "Unlabeled": "bg-purple-100 text-purple-800" };
@@ -3786,7 +3788,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       <div class="ip-scroll tall"><table class="trades-table text-center"><thead><tr><th>No.</th><th>Profit</th><th>Entry</th><th>Exit</th><th>Margin</th><th>Strategy</th></tr></thead><tbody>${closedRows || none(6, "No closed trade yet. Positions opened after the investment will show here.")}</tbody></table></div></div>`;
     const calPane = `<div class="ip-card"><div class="ip-top" style="margin-bottom:10px"><div><h3 style="margin:0">Daily trading calendar</h3><p class="ip-note">Each closed trade on its day: <span class="good">profit in green</span>, <span class="bad">loss in red</span>. Tap a coloured day to see its trades.</p></div><b class="${tone(a.realised)}">Net ${srs(a.realised)}</b></div><div data-cal class="space-y-2.5"></div></div>${closedCard}`;
     const tradesPane = `
-      <div class="ip-card"><h3>Live trades (${a.mine.length})</h3><p class="ip-note">Lots and premium are Lalit's. Money in market and profit are ${readOnly ? "this investor's" : "your"} share.</p><div class="ip-scroll"><table><thead><tr><th>Contract</th><th>Type</th><th>Side</th><th>Expiry</th><th class="r">Lots</th><th class="r">Entry premium</th><th class="r">Price now</th><th>Entry date</th><th class="r">In market</th><th class="r">Profit / loss</th></tr></thead><tbody>${liveRows || none(10, "No live trade right now. The next position Lalit opens will show here.")}</tbody></table></div></div>
+      <div class="ip-card"><h3>Live trades (${a.mine.length})</h3><p class="ip-note">A copy of Lalit's trade. If the money covers his margin, it is the same size. If not, it is cut to the money available.</p><div class="ip-scroll"><table><thead><tr><th>Contract</th><th>Type</th><th>Side</th><th>Expiry</th><th class="r">Lots</th><th class="r">Entry premium</th><th class="r">Price now</th><th>Entry date</th><th class="r">In market</th><th class="r">Profit / loss</th></tr></thead><tbody>${liveRows || none(10, "No live trade right now. The next position Lalit opens will show here.")}</tbody></table></div></div>
       ${closedCard}`;
 
     const book = a.deps.map(d => ({ at: d.at, date: d.date, what: d.later ? "Starts later" : "Invested", amt: d.amount, off: d.cancelled, d })).concat(a.wds.filter(w => !w.cancelled).map(w => ({ at: w.at, date: w.date, what: "Withdrawn", amt: -w.amount }))).sort((x, y) => y.at - x.at);
@@ -3794,7 +3796,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       return `<tr><td>${day(b.date)}</td><td>${b.off ? "Cancelled" : b.what}</td><td class="r"><b>${b.off ? `<s>${rs(b.amt)}</s>` : srs(b.amt)}</b></td><td class="r">${can ? `<button type="button" class="ip-btn line small" data-cancel="${b.d.i}">Cancel</button>` : ""}</td></tr>`; }).join("");
     const lockNote = a.locked ? `${rs(a.locked)} is in a live trade. It can be withdrawn after that trade is squared off.` : "";
     const money = (readOnly ? "" : `<div class="ip-two">
-        <form class="ip-card" id="invDepositForm"><h3>Invest virtual money</h3><p class="ip-note">Limit ₹25,00,000 in total. You can add ${rs(a.room)} more. Positions opened after you invest will run in your portfolio too. Earlier trades do not count.</p>
+        <form class="ip-card" id="invDepositForm"><h3>Invest virtual money</h3><p class="ip-note">Limit ₹25,00,000 in total. You can add ${rs(a.room)} more. Every position Lalit opens after you invest is copied into your portfolio. Earlier trades do not count.</p>
           <div class="ip-fields"><label>Amount (₹)<input id="invDepAmount" type="number" inputmode="numeric" min="1" step="1" max="${Math.floor(a.room)}" required></label><label>Date<input id="invDepDate" type="date" min="${today}" value="${today}" required></label></div>
           <button class="ip-btn go" ${a.room < 1 ? "disabled" : ""}>Invest</button></form>
         <form class="ip-card" id="invWithdrawForm"><h3>Withdraw</h3><p class="ip-note">You can withdraw ${rs(a.cash)}. ${lockNote}</p>
@@ -3807,7 +3809,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     box.innerHTML = `
       <div class="ip-card"><div class="ip-top"><div><h2>${esc(p.name || p.username)}</h2><p class="ip-note">Login name: ${esc(p.username)}. Virtual money only.</p></div>${readOnly ? `<div class="ip-btns"><button type="button" class="ip-btn danger small" data-delete>Delete portfolio</button><button type="button" class="ip-btn line small" data-close>Close</button></div>` : `<button type="button" class="ip-btn line small" data-logout>Log out</button>`}</div></div>
       <dl class="ip-tiles">
-        <div class="ip-card"><dt>Invested amount</dt><dd>${rs(a.invested)}</dd><dd class="sub ip-note">${a.withdrawn ? rs(a.withdrawn) + " withdrawn" : a.first ? "since " + day(a.first) : "not started"}</dd></div>
+        <div class="ip-card"><dt>Invested amount</dt><dd>${rs(a.current)}</dd><dd class="sub ip-note">${a.withdrawn ? `${rs(a.invested)} added, ${rs(a.withdrawn)} withdrawn` : a.first ? "since " + day(a.first) : "not started"}</dd></div>
         <div class="ip-card"><dt>Invested in market</dt><dd>${rs(a.locked)}</dd><dd class="sub ip-note">${a.mine.length} live trade${a.mine.length === 1 ? "" : "s"}</dd></div>
         <div class="ip-card"><dt>Cash available</dt><dd>${rs(a.cash)}</dd><dd class="sub ip-note">can be withdrawn</dd></div>
         <div class="ip-card"><dt>Profit / loss</dt><dd class="${tone(a.net)}">${srs(a.net)}</dd><dd class="sub ${tone(a.net)}">${pc(a.pct)} so far</dd></div>
@@ -3855,13 +3857,21 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   function drawChart(cv, a) {
     if (typeof Chart === "undefined") { cv.parentNode.innerHTML = `<p class="ip-note">The chart could not load. Check your internet.</p>`; return; }
     const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim(), up = a.net >= 0 ? v("--good") : v("--bad");
-    const one = a.line.length < 2 ? 4 : 0;
-    chart = new Chart(cv, { type: "line", data: { labels: a.line.map(x => day(x.d)), datasets: [
-        { label: "Portfolio value", data: a.line.map(x => x.value), borderColor: up, backgroundColor: up, borderWidth: 3, pointRadius: one, pointHitRadius: 14, tension: 0 },
+    const one = a.line.length < 2 ? 5 : 0, end = a.line.length - 1;
+    // the present portfolio value, written on the green dot
+    const badge = { id: "badge", afterDatasetsDraw(c) {
+      const pt = c.getDatasetMeta(0).data[end]; if (!pt) return;
+      const g = c.ctx, text = rs(a.value), box = c.chartArea; g.save(); g.font = "700 15px Inter, system-ui, sans-serif";
+      const w = g.measureText(text).width + 18, h = 27, x = Math.min(box.right - w + 6, Math.max(box.left, pt.x - w / 2)), y = pt.y - h - 11;
+      g.fillStyle = up; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, 7); else g.rect(x, y, w, h); g.fill();
+      g.fillStyle = v("--card"); g.textBaseline = "middle"; g.fillText(text, x + 9, y + h / 2 + 1); g.restore();
+    } };
+    chart = new Chart(cv, { type: "line", plugins: [badge], data: { labels: a.line.map(x => day(x.d)), datasets: [
+        { label: "Portfolio value", data: a.line.map(x => x.value), borderColor: up, backgroundColor: up, borderWidth: 3, pointRadius: c => c.dataIndex === end ? 6 : 0, pointHitRadius: 14, stepped: true },
         { label: "Money put in", data: a.line.map(x => x.put), borderColor: v("--mute"), backgroundColor: v("--mute"), borderWidth: 2, borderDash: [6, 5], pointRadius: one, pointHitRadius: 14, stepped: true } ] },
-      options: { animation: false, responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      options: { animation: false, layout: { padding: { top: 40, right: 8 } }, responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
         plugins: { datalabels: { display: false }, legend: { position: "bottom", labels: { color: v("--ink"), boxHeight: 2, font: { size: 13 } } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${rs(c.parsed.y)}` } } },
-        scales: { x: { ticks: { color: v("--mute"), maxTicksLimit: 5, maxRotation: 0 }, grid: { display: false } }, y: { ticks: { color: v("--mute"), maxTicksLimit: 6, callback: n => (n / 1e5).toFixed(2) + "L" }, grid: { color: v("--row") } } } } });
+        scales: { x: { ticks: { color: v("--mute"), maxTicksLimit: 5, maxRotation: 0 }, grid: { display: false } }, y: { ticks: { color: v("--mute"), maxTicksLimit: 6, callback: (n, i, t) => t.length > 1 && Math.abs(t[1].value - t[0].value) < 1000 ? fmtNum(n) : (n / 1e5).toFixed(2) + "L" }, grid: { color: v("--row") } } } } });
   }
 
   // ---------- admin: everyone ----------
@@ -3879,7 +3889,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   async function removeInvestor(p) {
     if (!isAdmin || busy || !p) return;
     const a = account(p);
-    if (!confirm(`Delete the portfolio of ${p.name || p.username} (${p.username})?\n\nInvested ${rs(a.invested)}, ${plural(a.closed.length, "closed trade")}. Their account, money history and login will be removed. This cannot be undone.`)) return;
+    if (!confirm(`Delete the portfolio of ${p.name || p.username} (${p.username})?\n\nInvested ${rs(a.current)}, ${plural(a.closed.length, "closed trade")}. Their account, money history and login will be removed. This cannot be undone.`)) return;
     busy = true; const r = await api("/admin/investor/delete", { username: p.username }, { "X-Admin-Pin": sessionAdminPin }); busy = false;
     if (!r.ok) return showToast(r.status === 404 && !r.missing ? "Your Cloudflare server needs the new code before it can delete" : r.error);
     removed.add(idOf(p)); investors = investors.filter(x => idOf(x) !== idOf(p));
@@ -3889,8 +3899,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   function drawInvestors() {
     if (!isAdmin || !investors.length) { if (isAdmin && sessionAdminPin) { $("adminInvestorsTbody").innerHTML = `<tr><td colspan="11" class="ip-empty">Nobody has signed up yet.</td></tr>`; $("adminInvSummary").textContent = ""; } return; }
     const all = investors.map(p => ({ p, a: account(p) })), sum = k => all.reduce((s, x) => s + x.a[k], 0);
-    $("adminInvSummary").textContent = `${plural(all.length, "investor")}. ${rs(sum("invested"))} invested, ${srs(sum("net"))} profit or loss.`;
-    $("adminInvestorsTbody").innerHTML = all.map(({ p, a }, i) => `<tr><td><b>${esc(p.name || p.username)}</b><small>${esc(p.username)}</small></td><td>${esc(p.email || "-")}<small>${esc(p.phone || "")}</small></td><td>${day(p.createdAt)}</td><td class="r">${rs(a.invested)}</td><td class="r">${rs(a.withdrawn)}</td><td class="r">${rs(a.locked)}</td><td class="r">${rs(a.cash)}</td><td class="r ${tone(a.net)}"><b>${srs(a.net)}</b></td><td class="r ${tone(a.net)}">${pc(a.pct)}</td><td class="r">${yearText(a)}</td><td><button type="button" class="ip-btn line small" data-see="${i}">Open</button> <button type="button" class="ip-btn danger small" data-del="${i}">Delete</button></td></tr>`).join("");
+    $("adminInvSummary").textContent = `${plural(all.length, "investor")}. ${rs(sum("current"))} invested, ${srs(sum("net"))} profit or loss.`;
+    $("adminInvestorsTbody").innerHTML = all.map(({ p, a }, i) => `<tr><td><b>${esc(p.name || p.username)}</b><small>${esc(p.username)}</small></td><td>${esc(p.email || "-")}<small>${esc(p.phone || "")}</small></td><td>${day(p.createdAt)}</td><td class="r">${rs(a.current)}</td><td class="r">${rs(a.withdrawn)}</td><td class="r">${rs(a.locked)}</td><td class="r">${rs(a.cash)}</td><td class="r ${tone(a.net)}"><b>${srs(a.net)}</b></td><td class="r ${tone(a.net)}">${pc(a.pct)}</td><td class="r">${yearText(a)}</td><td><button type="button" class="ip-btn line small" data-see="${i}">Open</button> <button type="button" class="ip-btn danger small" data-del="${i}">Delete</button></td></tr>`).join("");
     const box = $("adminInvestorDetail");
     $("adminInvestorsTbody").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => removeInvestor(investors[+b.dataset.del])));
     $("adminInvestorsTbody").querySelectorAll("[data-see]").forEach(b => b.addEventListener("click", () => { const p = investors[+b.dataset.see]; box.dataset.id = p.username; box.dataset.tab = "sum"; box.dataset.day = ""; drawDash(box, p, true); box.scrollIntoView({ behavior: "smooth" }); }));
@@ -3941,7 +3951,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     [/pin|admin/, "Press Admin login at the top and enter the PIN. Only the admin can add trades and see all investors."],
     [/bright|dark|light|theme/, "Use the Dark screen or Light screen button at the top."],
     [/install|download|phone/, "Open this site in Chrome on your phone, open the menu and choose Add to Home screen."],
-    [/calculat|share|work|profit|hisab/, "Your share of a trade is your invested money divided by ₹25,00,000. With ₹5,00,000 you get one fifth of the profit or loss of each position opened after you invested."],
+    [/calculat|share|work|profit|hisab/, "Every position Lalit opens after you invest is copied into your portfolio. If your money covers his margin, you get the same trade with the same profit or loss. If you have less, the copy is cut to size: with ₹12,00,000 on a ₹24,00,000 margin, you get half."],
   ];
 
   // ---------- reads the trades table: any trade, any filter, any total ----------
@@ -4041,8 +4051,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     }
     if (isAdmin && investors.length) {
       const p = investors.find(p => [p.name, p.username].some(n => n && String(n).length > 2 && q.includes(" " + String(n).toLowerCase() + " "))) || investors.find(p => { const f = String(p.name || "").toLowerCase().split(" ")[0]; return f.length > 2 && f !== "lalit" && q.includes(" " + f + " "); });
-      if (p) { const x = account(p); return `${p.name || p.username}: invested ${rs(x.invested)}, in market ${rs(x.locked)}, cash ${rs(x.cash)}, ${word(x.net)} ${srs(x.net)} (${pc(x.pct)}).`; }
-      if (/investors|everyone|all users|kitne log/.test(q)) { const x = investors.map(account), s = k => x.reduce((n, y) => n + y[k], 0); return `${plural(investors.length, "investor")}. Together they invested ${rs(s("invested"))}, have ${rs(s("cash"))} in cash and ${rs(s("locked"))} in the market. Total ${word(s("net"))}: ${srs(s("net"))}.`; }
+      if (p) { const x = account(p); return `${p.name || p.username}: invested ${rs(x.current)}, in market ${rs(x.locked)}, cash ${rs(x.cash)}, ${word(x.net)} ${srs(x.net)} (${pc(x.pct)}).`; }
+      if (/investors|everyone|all users|kitne log/.test(q)) { const x = investors.map(account), s = k => x.reduce((n, y) => n + y[k], 0); return `${plural(investors.length, "investor")}. Together they have invested ${rs(s("current"))}, have ${rs(s("cash"))} in cash and ${rs(s("locked"))} in the market. Total ${word(s("net"))}: ${srs(s("net"))}.`; }
     } else if (/how many investors|all investors|other investors|kitne log/.test(q)) return isAdmin ? "Open All investors and enter your PIN first, then ask me again." : "Only the admin can see other investors.";
 
     // anything about the trades table
@@ -4075,7 +4085,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     if (/withdr[ae]w|nikala|निकाला/.test(q)) return a ? `You have withdrawn ${rs(a.withdrawn)}. You can still withdraw ${rs(a.cash)}.` : needLogin;
     if (/in (the )?market|market me|locked/.test(q) && !lalit) return a ? `${rs(a.locked)} of your money is in ${plural(a.mine.length, "live trade")}.` : needLogin;
     if (/limit|maximum|\bmax\b/.test(q) && !/margin/.test(q)) return `The virtual limit is ₹25,00,000.${a ? ` You can add ${rs(a.room)} more.` : ""}`;
-    if (/invest(ed|ment)? ?(amount|money)?|deposit|lagaya|kitna paisa|निवेश/.test(q) && !/return|profit|loss|value|percent|%/.test(q)) return a ? (a.invested ? `You invested ${rs(a.invested)}, starting ${day(a.first)}.${a.deps.some(x => x.later) ? " Some money is set to start later." : ""}` : "You have not invested any virtual money yet.") : needLogin;
+    if (/invest(ed|ment)? ?(amount|money)?|deposit|lagaya|kitna paisa|निवेश/.test(q) && !/return|profit|loss|value|percent|%/.test(q)) return a ? (a.invested ? `Your invested amount is ${rs(a.current)}${a.withdrawn ? ` (${rs(a.invested)} added, ${rs(a.withdrawn)} withdrawn)` : ""}, starting ${day(a.first)}.${a.deps.some(x => x.later) ? " Some money is set to start later." : ""}` : "You have not invested any virtual money yet.") : needLogin;
     if (aboutStart) return (useOwn && a.first ? `You started on ${day(a.first)}, ${a.days ? plural(a.days, "day") + " ago" : "today"}. ` : "") + (all.length ? `Lalit's record starts on ${day(all.reduce((m, t) => t.entry < m ? t.entry : m, all[0].entry))}.` : "");
 
     // trades
@@ -4104,7 +4114,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       const his = (live.length ? `With live trades counted, Lalit's total is ${srs(won + lost + live.reduce((s, t) => s + calcOpenPnl(t), 0))}. ` : "") + `Lalit's closed trades: ${word(won + lost)} ${srs(won + lost)}. Winning trades made ${srs(won)}, losing trades ${srs(lost)}.`;
       if (own && !a && !isAdmin && !lalit) return his + "\n\nThis is Lalit's record. For your own investor account, log in under Investors portfolio.";
       if (!useOwn) return his;
-      const me = a.invested ? `Your portfolio is worth ${rs(a.value)}. You invested ${rs(a.invested)}${a.withdrawn ? ` and withdrew ${rs(a.withdrawn)}` : ""}. You are ${Math.round(a.net) > 0 ? "in plus" : Math.round(a.net) < 0 ? "in minus" : "level"}: ${srs(a.net)}, ${pc(a.pct)} so far.${a.yearly == null ? " The yearly figure shows after 30 days." : ` At this pace, ${pc(a.yearly)} per year. That is not a promise.`}\nWinning trades ${srs(a.won)}, losing trades ${srs(a.lost)}.` : "You have not invested any virtual money yet.";
+      const me = a.invested ? `Your portfolio is worth ${rs(a.value)}. Your invested amount is ${rs(a.current)}${a.withdrawn ? ` (${rs(a.invested)} added, ${rs(a.withdrawn)} withdrawn)` : ""}. You are ${Math.round(a.net) > 0 ? "in plus" : Math.round(a.net) < 0 ? "in minus" : "level"}: ${srs(a.net)}, ${pc(a.pct)} so far.${a.yearly == null ? " The yearly figure shows after 30 days." : ` At this pace, ${pc(a.yearly)} per year. That is not a promise.`}\nWinning trades ${srs(a.won)}, losing trades ${srs(a.lost)}.` : "You have not invested any virtual money yet.";
       return own ? me : me + "\n\n" + his;
     }
     const h = HOWTO.find(h => h[0].test(q)); if (h && !/\btrades?\b/.test(q)) return h[1];

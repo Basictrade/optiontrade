@@ -436,8 +436,8 @@ html[data-theme] .parade .greeting-marquee-track { animation: none; will-change:
 .bot-head > span:last-child { display: flex; } .bot-title { white-space: nowrap; }
 @media (max-width: 480px) { .bot-head { padding-left: 8px; } .bot-head button { padding: 0 7px; font-size: 13px; } .bot-title { gap: 5px; } }
 /* parachute */
-.jump { display: block; position: relative; transform-origin: 50% -78px; }
-.chute { position: absolute; left: 50%; bottom: calc(100% - 24px); width: 124px; height: auto; margin-left: -62px; transform-origin: 50% 100%; transform: scale(1.25,.12); opacity: 0; transition: transform .6s ease-in, opacity .5s .15s; filter: drop-shadow(0 3px 3px rgba(5,10,18,.3)); pointer-events: none; }
+.jump { display: block; position: relative; transform-origin: 50% -58px; }
+.chute { position: absolute; left: 50%; bottom: calc(100% - 24px); width: 99px; height: auto; margin-left: -49.5px; transform-origin: 50% 100%; transform: scale(1.25,.12); opacity: 0; transition: transform .6s ease-in, opacity .5s .15s; filter: drop-shadow(0 3px 3px rgba(5,10,18,.3)); pointer-events: none; }
 .falling .chute { transform: rotate(var(--lean, 0deg)); opacity: 1; transition: opacity .2s; }
 .falling .robot { transform: rotate(var(--body, 0deg)); }
 #botBtn { transition: opacity .7s; } #botBtn.gone { opacity: 0; pointer-events: none; }
@@ -445,6 +445,34 @@ html[data-theme] .parade .greeting-marquee-track { animation: none; will-change:
 #botBtn.greet .chute { opacity: 0; }
 #botBtn.thud .robot { animation: fThud .45s ease-out; } @keyframes fThud { 0% { transform: none; } 35% { transform: translateY(5px) scale(1.08,.88); } 70% { transform: translateY(-4px) scale(.97,1.04); } 100% { transform: none; } }
 #botBtn .robot { transform-origin: 50% 100%; } #botBtn.falling .robot { transform-origin: 50% 30%; }
+/* see-through robot: 30% on the way down, 90% once landed, solid when someone uses it */
+#botBtn.falling:not(.greet) { opacity: .3; }
+#botBtn:not(.falling):not(.gone):not(.greet) { opacity: .9; }
+#botBtn:not(.falling) .chute { opacity: 0 !important; transition: none; }
+#botBtn:not(.gone):active, #botBtn:not(.gone):focus-visible { opacity: 1; }
+@media (hover: hover) { #botBtn:not(.gone):hover { opacity: 1; } }
+/* ===== First 30 seconds: point at the Investors portfolio tab ===== */
+#tour[hidden] { display: none; }
+#tourVeil { position: fixed; inset: 0; z-index: 55; background: rgba(8,14,24,.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+#tourRing { position: fixed; z-index: 56; border: 3px solid #ffc83d; border-radius: 16px; pointer-events: none; animation: tourGlow 1.4s ease-in-out infinite; }
+@keyframes tourGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,200,61,.75); } 50% { box-shadow: 0 0 0 10px rgba(255,200,61,.12); } }
+#tourBox { position: fixed; z-index: 57; width: min(340px, calc(100vw - 24px)); padding: 16px; border-radius: 14px; background: #fff; color: #111a26; border: 2px solid #ffc83d; box-shadow: 0 12px 32px rgba(5,10,18,.45); cursor: pointer; font-size: 16px; line-height: 1.45; }
+#tourBox::before { content: ""; position: absolute; left: var(--tip, 50%); top: -10px; width: 16px; height: 16px; margin-left: -8px; background: #fff; border: 2px solid #ffc83d; border-right: 0; border-bottom: 0; transform: rotate(45deg); }
+#tourBox b { display: block; font-size: 17px; margin-bottom: 4px; }
+#tourSkip { display: block; margin: 12px 0 0 auto; min-height: 42px; padding: 0 14px; border-radius: 9px; border: 1.5px solid #7d8ba0; font-size: 14px; font-weight: 700; color: #111a26; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { #tourRing { animation: none; } }
+.ip-btn.danger { background: #b3203d; color: #fff; }
+html[data-theme] .ip .trades-table th { text-align: center; } html[data-theme] .ip .trades-table td { white-space: nowrap; } html[data-theme] .ip .trades-table td:nth-child(6) { white-space: normal; }
+@media (max-width: 480px) { .ip-tabs button { font-size: 14px; } }
+.trades-table .contract-line { min-width: 170px; } @media (max-width: 640px) { .trades-table .contract-line { min-width: 112px; } }
+/* dates down, profit or loss across */
+.ip .ip-axis tbody th { background: none; color: var(--ink); position: static; font-weight: 700; padding: 9px 6px 9px 12px; border-top: 1px solid var(--row); white-space: nowrap; vertical-align: middle; font-size: 13.5px; }
+.ip-axis th small { display: block; font-weight: 500; font-size: 11.5px; color: var(--mute); line-height: 1.35; }
+.ip-axis td.ax { position: relative; width: 60%; min-width: 96px; padding: 0; background: linear-gradient(var(--fieldEdge), var(--fieldEdge)) 50% 0 / 2px 100% no-repeat; }
+.ip-axis td.ax i { position: absolute; top: 50%; height: 18px; margin-top: -9px; border-radius: 3px; min-width: 0; background: var(--good); } .ip-axis td.ax i.bad { background: var(--bad); }
+.ip .ip-axis th.ax { padding: 10px 0; } .ip-axis th.ax { display: table-cell; } .ip-axis th.ax span { display: inline-block; width: 33.33%; text-align: center; } .ip-axis th.ax span:first-child { text-align: left; } .ip-axis th.ax span:last-child { text-align: right; }
+@media (max-width: 640px) { .ip .ip-axis th, .ip .ip-axis td { font-size: 11.5px; } .ip .ip-axis tbody th { font-size: 12px; padding-left: 10px; } .ip-axis td.r, .ip .ip-axis thead th.r { padding-left: 5px; padding-right: 6px; } .ip-axis th small { font-size: 10.5px; } .ip .ip-axis th.ax { font-size: 9.5px; } }
+@media (max-width: 640px) { [data-cal] { margin: 0 -10px; } [data-cal] .cal-day { padding: 3px 2px; min-width: 0; } [data-cal] .cal-day .font-extrabold { font-size: 9px; letter-spacing: -.045em; } }
 </style></head>
 <body class="bg-slate-50 text-slate-900 antialiased">
   <!-- Trader backgrounds: canvas + picker -->
@@ -873,6 +901,11 @@ html[data-theme] .parade .greeting-marquee-track { animation: none; will-change:
     <div id="botLog" aria-live="polite"></div>
     <div id="botChips"></div>
     <form id="botForm"><input id="botInput" autocomplete="off" aria-label="Your question" placeholder="Type a question"><button type="submit">Send</button></form>
+  </div>
+  <!-- First 30 seconds -->
+  <div id="tour" hidden>
+    <div id="tourVeil"></div><div id="tourRing"></div>
+    <div id="tourBox" role="dialog" aria-label="Create your virtual portfolio"><b>Click here and create your virtual portfolio</b>Add virtual funds. The amount will be used for option trading, and you can see your profit / loss portfolio here.<button type="button" id="tourSkip">Skip</button></div>
   </div>
   <dialog id="pinDialog" class="ip"><form method="dialog" id="pinForm">
     <h2>Admin PIN</h2><p class="ip-note" style="margin:6px 0 12px">Use the PIN set on your Cloudflare server.</p>
@@ -1512,7 +1545,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       });
     }
 
-    function renderSingleMonthCalendar(ym, allFilteredTrades) {
+    function renderSingleMonthCalendar(ym, allFilteredTrades, own) {
       const calTrades = allFilteredTrades.filter(t => t.exit.startsWith(ym));
       const dayMap = groupByDate(calTrades);
       const monthPnl = calTrades.reduce((a, t) => a + t.pnl, 0);
@@ -1520,7 +1553,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       const section = document.createElement("div");
       section.className = "space-y-1.5";
 
-      if (state.month === "ALL") {
+      if (own || state.month === "ALL") {
         const hdr = document.createElement("div");
         hdr.className = "flex items-center justify-between px-1 pt-1";
         hdr.innerHTML = `
@@ -1552,7 +1585,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${ym}-${String(d).padStart(2, "0")}`;
         const g = dayMap.get(iso);
-        const isSel = state.selectedDate === iso;
+        const isSel = (own ? own.selected : state.selectedDate) === iso;
         const box = document.createElement(g ? "button" : "div");
         if (g) box.type = "button";
 
@@ -1582,6 +1615,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
             </div>
           `;
           box.addEventListener("click", () => {
+            if (own) return own.pick(isSel ? "" : iso);
             state.selectedDate = state.selectedDate === iso ? null : iso;
             render();
           });
@@ -3649,7 +3683,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     if (!r.ok || !r.token) { $("invAuthMsg").textContent = r.error || "That did not work. Please try again."; return; }
     profile = null; put(CACHE_KEY); forgetChat();      // start clean: nothing from the last person carries over
     put(TOK_KEY, r.token); put("sensibull_inv_last_login", username); $("investorAuthForm").reset(); nameTouched = false;
-    tab = null;
+    tab = null; $("investorDash").dataset.day = "";
     if (r.profile) { keep(r.profile); showDash(); } else checkSession();
   });
   function showGate() { profile = null; $("investorDash").classList.add("hidden"); $("investorDash").innerHTML = ""; $("investorAuthGate").classList.remove("hidden"); setMode(get("sensibull_inv_last_login") ? "login" : "register"); }
@@ -3704,6 +3738,9 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   const sideOf = t => t.side ? (t.side === "BUY" ? "Buy" : "Sell") : /^(sell|short)/i.test(t.strategy) ? "Sell" : /^(buy|long)/i.test(t.strategy) ? "Buy" : "-";
   const price = v => v === "" || v == null || !Number.isFinite(Number(v)) ? "-" : Number(v).toFixed(2);
 
+  const brief = n => "₹" + (n >= 1e5 ? (n / 1e5).toFixed(2).replace(/\.?0+$/, "") + "L" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "k" : Math.round(n));
+  const shortDate = d => day(d).replace(/\.\d\d(\d\d)$/, ".$1");
+
   // ---------- one investor's pages (their own, or the admin looking in) ----------
   function drawDash(box, p, readOnly) {
     // keep what is being typed when prices refresh
@@ -3713,10 +3750,18 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const a = account(p), today = localToday();
     const cur = readOnly ? (box.dataset.tab || "sum") : (tab = tab || (a.invested ? "sum" : "money"));
     const row = (k, v, c, cls) => `<tr class="${cls || ""}"><th scope="row">${k}</th><td class="${c || ""}">${v}</td></tr>`;
-    const none = (n, t) => `<tr><td colspan="${n}" class="ip-empty">${t}</td></tr>`;
-    const tabs = `<div class="ip-tabs" role="tablist">${[["sum", "Summary"], ["trades", "Trades"], ["money", "Money"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join("")}</div>`;
+    const none = (n, t) => `<tr><td colspan="${n}" class="ip-empty"><div style="max-width:calc(100vw - 76px)">${t}</div></td></tr>`;
+    const tabs = `<div class="ip-tabs" role="tablist">${[["sum", "Summary"], ["trades", "Trades"], ["cal", "Calendar"], ["money", "Money"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join("")}</div>`;
     const plusMinus = Math.round(a.net) > 0 ? "In plus" : Math.round(a.net) < 0 ? "In minus" : "No change";
 
+    // table with axes: dates down the side from the day funds were added, profit or loss across
+    const byDate = {}, at = d => byDate[d] = byDate[d] || { pnl: 0, n: 0, live: 0, notes: [] };
+    a.deps.filter(d => !d.cancelled && !d.later).forEach(d => at(d.date).notes.push(`Added ${rs(d.amount)}`)); a.wds.filter(w => !w.cancelled).forEach(w => at(w.date).notes.push(`Withdrew ${rs(w.amount)}`));
+    a.closed.forEach(x => { const o = at(x.t.exit); o.pnl += x.pnl; o.n++; }); if (a.first) { const o = at(today); if (a.mine.length) { o.live = a.livePnl; o.notes.push(`${plural(a.mine.length, "live trade")} ${srs(a.livePnl)}`); } }
+    const axisDays = Object.keys(byDate).filter(d => d >= a.first).sort(), top = Math.max(1, ...axisDays.map(d => Math.abs(byDate[d].pnl + byDate[d].live))); let run = 0;
+    const axisRows = axisDays.map(d => { const o = byDate[d], v = o.pnl + o.live; run += v; const w = Math.abs(v) / top * 50; if (o.n) o.notes.push(plural(o.n, "closed trade"));
+      return `<tr><th scope="row">${shortDate(d)}${o.notes.length ? `<small>${o.notes.join("<br>")}</small>` : ""}</th><td class="ax"><i class="${tone(v)}" style="width:${w.toFixed(2)}%;${v < 0 ? "right" : "left"}:50%"></i></td><td class="r ${tone(v)}"><b>${srs(v)}</b></td><td class="r ${tone(run)}">${srs(run)}</td></tr>`; }).join("");
+    const axisCard = `<div class="ip-card"><h3>Profit or loss by date</h3><p class="ip-note">Starts on ${day(a.first)}, when funds were first added. Profit goes right in green, loss goes left in red.</p><div class="ip-scroll tall"><table class="ip-axis"><thead><tr><th>Date</th><th class="ax"><span>-${brief(top)}</span><span>0</span><span>+${brief(top)}</span></th><th class="r">Profit / loss</th><th class="r">Total</th></tr></thead><tbody>${axisRows}</tbody></table></div></div>`;
     const summary = !a.invested ? `<div class="ip-card"><h3>Nothing invested yet</h3><p class="ip-note">${readOnly ? "This investor has not added any virtual money." : "Open Money and add a virtual amount. Every position opened after that will run in your portfolio too."}</p></div>` : `
       <div class="ip-two">
         <div class="ip-card"><h3>Profit and loss statement</h3><table class="ip-state"><tbody>
@@ -3729,13 +3774,20 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
           ${row("Return so far", pc(a.pct), tone(a.net))}${row("Return per year at this pace", yearText(a), a.yearly == null ? "" : tone(a.net))}
         </tbody></table><p class="ip-note" style="margin-top:10px">The yearly figure only stretches the result so far over 365 days. It is not a promise.</p></div>
         <div class="ip-card"><h3>Portfolio value against money put in</h3><div class="ip-chart"><canvas role="img" aria-label="Portfolio value ${rs(a.value)} against ${rs(a.principal)} put in"></canvas></div></div>
-      </div>`;
+      </div>${axisCard}`;
 
     const liveRows = a.mine.map(({ t, pnl, margin }) => `<tr><td><b>${esc(t.name || t.strategy)}</b><small>${esc(t.strategy || "")}</small></td><td>${optType(t)}</td><td>${sideOf(t)}</td><td>${day(t.expiry)}</td><td class="r">${t.lots ? esc(t.lots) : "-"}</td><td class="r">${price(t.entryPrice)}</td><td class="r">${price(t.ltp)}</td><td>${day(t.entryDate)}</td><td class="r">${rs(margin)}</td><td class="r ${tone(pnl)}"><b>${srs(pnl)}</b></td></tr>`).join("");
-    const closedRows = a.closed.map(({ t, pnl }, i) => `<tr><td>${a.closed.length - i}</td><td class="r ${tone(pnl)}"><b>${srs(pnl)}</b></td><td>${day(t.entry)}</td><td>${day(t.exit)}</td><td><b>${esc(t.name || t.strategy)}</b>${t.name ? `<small>${esc(t.strategy)}</small>` : ""}</td><td>${optType(t)}</td><td>${sideOf(t)}</td><td>${day(t.expiry)}</td><td class="r">${t.lots ? esc(t.lots) : "-"}</td><td class="r">${price(t.entryPrice)}</td><td class="r">${price(t.exitPrice)}</td></tr>`).join("");
+    // same closed-trades table as Lalit's page, with this investor's own share of profit and margin
+    const picked = box.dataset.day || "", dayTrades = a.closed.map((x, i) => ({ ...x, no: a.closed.length - i })).filter(x => !picked || x.t.exit === picked);
+    const chip = { "Sell PE": "bg-sky-100 text-sky-800", "Sell CE": "bg-orange-100 text-orange-800", "Long Straddle": "bg-amber-100 text-amber-800", "Matrix": "bg-teal-100 text-teal-800", "Unlabeled": "bg-purple-100 text-purple-800" };
+    const shortDay = d => day(d).replace(/\.\d\d(\d\d)$/, ".$1"), td = "px-3 py-2 text-center whitespace-nowrap tabular-nums";
+    const closedRows = dayTrades.map(({ t, pnl, share, no }) => `<tr><td class="${td} ${tone(pnl)}"><b>${no}</b></td><td class="${td} ${tone(pnl)}"><b>${fmtSigned(pnl)}</b></td><td class="${td}">${shortDay(t.entry)}</td><td class="${td}">${shortDay(t.exit)}</td><td class="${td}">${fmtNum(Math.round((Number(t.margin) || 0) * share))}</td><td class="px-3 py-2 text-center"><span class="inline-flex justify-center px-2 py-0.5 rounded-md text-xs font-semibold ${chip[t.strategy] || "bg-slate-100 text-slate-800"}">${esc(t.strategy)}</span>${contractText(t) ? `<div class="contract-line">${esc(contractText(t))}</div>` : ""}</td></tr>`).join("");
+    const closedCard = `<div class="ip-card"><div class="ip-top" style="margin-bottom:10px"><div><h3 style="margin:0">${picked ? `Closed trades on ${day(picked)}` : `Closed trades detail (${a.closed.length})`}</h3><p class="ip-note">${picked ? `${plural(dayTrades.length, "trade")}, net ${srs(dayTrades.reduce((s, x) => s + x.pnl, 0))}` : `Profit and margin are ${readOnly ? "this investor's" : "your"} share. Lots and premium are Lalit's.`}</p></div>${picked ? `<button type="button" class="ip-btn line small" data-clear-day>Clear day filter</button>` : ""}</div>
+      <div class="ip-scroll tall"><table class="trades-table text-center"><thead><tr><th>No.</th><th>Profit</th><th>Entry</th><th>Exit</th><th>Margin</th><th>Strategy</th></tr></thead><tbody>${closedRows || none(6, "No closed trade yet. Positions opened after the investment will show here.")}</tbody></table></div></div>`;
+    const calPane = `<div class="ip-card"><div class="ip-top" style="margin-bottom:10px"><div><h3 style="margin:0">Daily trading calendar</h3><p class="ip-note">Each closed trade on its day: <span class="good">profit in green</span>, <span class="bad">loss in red</span>. Tap a coloured day to see its trades.</p></div><b class="${tone(a.realised)}">Net ${srs(a.realised)}</b></div><div data-cal class="space-y-2.5"></div></div>${closedCard}`;
     const tradesPane = `
       <div class="ip-card"><h3>Live trades (${a.mine.length})</h3><p class="ip-note">Lots and premium are Lalit's. Money in market and profit are ${readOnly ? "this investor's" : "your"} share.</p><div class="ip-scroll"><table><thead><tr><th>Contract</th><th>Type</th><th>Side</th><th>Expiry</th><th class="r">Lots</th><th class="r">Entry premium</th><th class="r">Price now</th><th>Entry date</th><th class="r">In market</th><th class="r">Profit / loss</th></tr></thead><tbody>${liveRows || none(10, "No live trade right now. The next position Lalit opens will show here.")}</tbody></table></div></div>
-      <div class="ip-card"><h3>Closed trades (${a.closed.length})</h3><div class="ip-scroll tall"><table><thead><tr><th>No.</th><th class="r">Profit / loss</th><th>Entry date</th><th>Exit date</th><th>Contract</th><th>Type</th><th>Side</th><th>Expiry</th><th class="r">Lots</th><th class="r">Entry premium</th><th class="r">Exit premium</th></tr></thead><tbody>${closedRows || none(11, "No closed trade yet. Positions opened after the investment will show here.")}</tbody></table></div></div>`;
+      ${closedCard}`;
 
     const book = a.deps.map(d => ({ at: d.at, date: d.date, what: d.later ? "Starts later" : "Invested", amt: d.amount, off: d.cancelled, d })).concat(a.wds.filter(w => !w.cancelled).map(w => ({ at: w.at, date: w.date, what: "Withdrawn", amt: -w.amount }))).sort((x, y) => y.at - x.at);
     const bookRows = book.map(b => { const can = b.d && !b.off && !readOnly && !a.usedSince(b.d) && (b.d.later || a.cash >= b.amt);
@@ -3753,20 +3805,29 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     if (chart && !document.body.contains(chart.canvas)) { chart.destroy(); chart = null; }
     if (chart && box.contains(chart.canvas)) { chart.destroy(); chart = null; }
     box.innerHTML = `
-      <div class="ip-card"><div class="ip-top"><div><h2>${esc(p.name || p.username)}</h2><p class="ip-note">Login name: ${esc(p.username)}. Virtual money only.</p></div>${readOnly ? `<button type="button" class="ip-btn line small" data-close>Close</button>` : `<button type="button" class="ip-btn line small" data-logout>Log out</button>`}</div></div>
+      <div class="ip-card"><div class="ip-top"><div><h2>${esc(p.name || p.username)}</h2><p class="ip-note">Login name: ${esc(p.username)}. Virtual money only.</p></div>${readOnly ? `<div class="ip-btns"><button type="button" class="ip-btn danger small" data-delete>Delete portfolio</button><button type="button" class="ip-btn line small" data-close>Close</button></div>` : `<button type="button" class="ip-btn line small" data-logout>Log out</button>`}</div></div>
       <dl class="ip-tiles">
         <div class="ip-card"><dt>Invested amount</dt><dd>${rs(a.invested)}</dd><dd class="sub ip-note">${a.withdrawn ? rs(a.withdrawn) + " withdrawn" : a.first ? "since " + day(a.first) : "not started"}</dd></div>
         <div class="ip-card"><dt>Invested in market</dt><dd>${rs(a.locked)}</dd><dd class="sub ip-note">${a.mine.length} live trade${a.mine.length === 1 ? "" : "s"}</dd></div>
         <div class="ip-card"><dt>Cash available</dt><dd>${rs(a.cash)}</dd><dd class="sub ip-note">can be withdrawn</dd></div>
         <div class="ip-card"><dt>Profit / loss</dt><dd class="${tone(a.net)}">${srs(a.net)}</dd><dd class="sub ${tone(a.net)}">${pc(a.pct)} so far</dd></div>
-      </dl>${tabs}<div class="ip-pane">${cur === "sum" ? summary : cur === "trades" ? tradesPane : money}</div>`;
+      </dl>${tabs}<div class="ip-pane">${cur === "sum" ? summary : cur === "trades" ? tradesPane : cur === "cal" ? calPane : money}</div>`;
     Object.entries(typed).forEach(([id, v]) => { const el = box.querySelector("#" + id); if (el && v) el.value = v; });
     if (focus) { const el = box.querySelector("#" + focus); if (el) el.focus(); }
     box.querySelectorAll(".ip-scroll").forEach((e, i) => { if (scroll[i]) { e.scrollLeft = scroll[i][0]; e.scrollTop = scroll[i][1]; } });
     const cv = box.querySelector("canvas"); if (cv) drawChart(cv, a);
 
-    box.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { if (readOnly) box.dataset.tab = b.dataset.tab; else tab = b.dataset.tab; drawDash(box, p, readOnly); }));
+    box.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { if (readOnly) box.dataset.tab = b.dataset.tab; else tab = b.dataset.tab; box.dataset.day = ""; drawDash(box, p, readOnly); }));
     const on = (sel, ev, fn) => { const el = box.querySelector(sel); if (el) el.addEventListener(ev, fn); };
+    const calBox = box.querySelector("[data-cal]");
+    if (calBox) {
+      // from the month of the first investment to this month, newest first
+      const list = a.closed.map(x => ({ ...x.t, pnl: x.pnl })), now = today.slice(0, 7); let m = [(a.first || today).slice(0, 7), ...list.map(t => t.exit.slice(0, 7))].sort()[0]; const months = [];
+      while (m <= now && months.length < 120) { months.unshift(m); const [y, k] = m.split("-").map(Number); m = k === 12 ? `${y + 1}-01` : `${y}-${String(k + 1).padStart(2, "0")}`; }
+      months.forEach(ym => calBox.appendChild(renderSingleMonthCalendar(ym, list, { selected: picked, pick: d => { box.dataset.day = d; drawDash(box, p, readOnly); } })));
+    }
+    on("[data-clear-day]", "click", () => { box.dataset.day = ""; drawDash(box, p, readOnly); });
+    on("[data-delete]", "click", () => removeInvestor(p));
     on("[data-close]", "click", () => { delete box.dataset.id; box.innerHTML = ""; });
     on("[data-logout]", "click", logout);
     on("#invDepositForm", "submit", e => { e.preventDefault(); const amt = Math.round(+$("invDepAmount").value), date = $("invDepDate").value;
@@ -3811,15 +3872,28 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     if (!investors.length) say("Loading");
     const r = await api("/investors", null, { "X-Admin-Pin": sessionAdminPin });
     if (!r.ok) return say(r.error);
-    investors = r.investors || []; drawInvestors();
+    investors = (r.investors || []).filter(p => !removed.has(idOf(p))); drawInvestors();
+  }
+  // admin deletes one investor for good
+  const removed = new Set(), idOf = p => p.username + "|" + (p.createdAt || "");      // the server list can lag for a minute, so hide a deleted one here at once
+  async function removeInvestor(p) {
+    if (!isAdmin || busy || !p) return;
+    const a = account(p);
+    if (!confirm(`Delete the portfolio of ${p.name || p.username} (${p.username})?\n\nInvested ${rs(a.invested)}, ${plural(a.closed.length, "closed trade")}. Their account, money history and login will be removed. This cannot be undone.`)) return;
+    busy = true; const r = await api("/admin/investor/delete", { username: p.username }, { "X-Admin-Pin": sessionAdminPin }); busy = false;
+    if (!r.ok) return showToast(r.status === 404 && !r.missing ? "Your Cloudflare server needs the new code before it can delete" : r.error);
+    removed.add(idOf(p)); investors = investors.filter(x => idOf(x) !== idOf(p));
+    const box = $("adminInvestorDetail"); if (box.dataset.id === p.username) { delete box.dataset.id; box.innerHTML = ""; }
+    drawInvestors(); showToast(`Deleted ${p.name || p.username}`);
   }
   function drawInvestors() {
     if (!isAdmin || !investors.length) { if (isAdmin && sessionAdminPin) { $("adminInvestorsTbody").innerHTML = `<tr><td colspan="11" class="ip-empty">Nobody has signed up yet.</td></tr>`; $("adminInvSummary").textContent = ""; } return; }
     const all = investors.map(p => ({ p, a: account(p) })), sum = k => all.reduce((s, x) => s + x.a[k], 0);
     $("adminInvSummary").textContent = `${plural(all.length, "investor")}. ${rs(sum("invested"))} invested, ${srs(sum("net"))} profit or loss.`;
-    $("adminInvestorsTbody").innerHTML = all.map(({ p, a }, i) => `<tr><td><b>${esc(p.name || p.username)}</b><small>${esc(p.username)}</small></td><td>${esc(p.email || "-")}<small>${esc(p.phone || "")}</small></td><td>${day(p.createdAt)}</td><td class="r">${rs(a.invested)}</td><td class="r">${rs(a.withdrawn)}</td><td class="r">${rs(a.locked)}</td><td class="r">${rs(a.cash)}</td><td class="r ${tone(a.net)}"><b>${srs(a.net)}</b></td><td class="r ${tone(a.net)}">${pc(a.pct)}</td><td class="r">${yearText(a)}</td><td><button type="button" class="ip-btn line small" data-see="${i}">Open</button></td></tr>`).join("");
+    $("adminInvestorsTbody").innerHTML = all.map(({ p, a }, i) => `<tr><td><b>${esc(p.name || p.username)}</b><small>${esc(p.username)}</small></td><td>${esc(p.email || "-")}<small>${esc(p.phone || "")}</small></td><td>${day(p.createdAt)}</td><td class="r">${rs(a.invested)}</td><td class="r">${rs(a.withdrawn)}</td><td class="r">${rs(a.locked)}</td><td class="r">${rs(a.cash)}</td><td class="r ${tone(a.net)}"><b>${srs(a.net)}</b></td><td class="r ${tone(a.net)}">${pc(a.pct)}</td><td class="r">${yearText(a)}</td><td><button type="button" class="ip-btn line small" data-see="${i}">Open</button> <button type="button" class="ip-btn danger small" data-del="${i}">Delete</button></td></tr>`).join("");
     const box = $("adminInvestorDetail");
-    $("adminInvestorsTbody").querySelectorAll("[data-see]").forEach(b => b.addEventListener("click", () => { const p = investors[+b.dataset.see]; box.dataset.id = p.username; box.dataset.tab = "sum"; drawDash(box, p, true); box.scrollIntoView({ behavior: "smooth" }); }));
+    $("adminInvestorsTbody").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => removeInvestor(investors[+b.dataset.del])));
+    $("adminInvestorsTbody").querySelectorAll("[data-see]").forEach(b => b.addEventListener("click", () => { const p = investors[+b.dataset.see]; box.dataset.id = p.username; box.dataset.tab = "sum"; box.dataset.day = ""; drawDash(box, p, true); box.scrollIntoView({ behavior: "smooth" }); }));
     if (box.dataset.id) { const p = investors.find(p => p.username === box.dataset.id); if (p) drawDash(box, p, true); }
   }
 
@@ -3854,6 +3928,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
 
   const HOWTO = [
     [/forgot|reset.*password|password.*(change|reset|bhool)|bhool/, "This app cannot reset a password by itself. Please ask Lalit."],
+    [/(delete|remove).*(investor|portfolio|account)/, "Admin only: open All investors and press Delete beside the person, or open them and press Delete portfolio. It cannot be undone."],
+    [/calend[ae]r/, "Lalit's calendar is on the Lalit's trades page. Your own is under Investors portfolio, in the Calendar tab. Tap a coloured day to see its trades."],
     [/cancel/, "Open Investors portfolio, then Money. Under Money history, press Cancel beside the investment. This works until a trade has used that money."],
     [/withdraw|nikal|निकाल|take out/, "Open Investors portfolio, then Money. Enter an amount under Withdraw. Money in a live trade can be withdrawn after that trade is squared off."],
     [/sign ?up|register|account|join|create|start/, "Open Investors portfolio and choose Sign up. Fill in your name and a password. Email and phone are optional. It is virtual money only."],
@@ -4167,8 +4243,34 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   setAct("gone"); clockIn = FADE; bot.style.transform = "translate(0,-300px)"; stillUI(); requestAnimationFrame(walk);
   function forgetChat() { log.innerHTML = ""; pane.hidden = true; bot.classList.remove("open"); bot.setAttribute("aria-expanded", "false"); }
 
+  // ---------- first 30 seconds: everything is dimmed and blurred except the Investors portfolio tab ----------
+  function startTour() {
+    const tour = $("tour"), tabBtn = $("navInvestorBtn"), SHOW = 30; let left = SHOW, last = performance.now(), on = true;
+    tour.hidden = false;
+    function end() { if (!on) return; on = false; tour.hidden = true; document.removeEventListener("keydown", key); }
+    const key = e => { if (e.key === "Escape") end(); };
+    document.addEventListener("keydown", key);
+    tabBtn.addEventListener("click", end);
+    $("tourSkip").addEventListener("click", e => { e.stopPropagation(); end(); });
+    $("tourBox").addEventListener("click", () => { end(); setView("inv"); });
+    (function frame(now) {
+      if (!on) return;
+      if (now) { left -= Math.min(.5, Math.max(0, (now - last) / 1000)); last = now; }        // only counts while the page is being looked at
+      if (left <= 0 || view !== "my") return end();
+      const r = tabBtn.getBoundingClientRect(), g = 6, x0 = r.left - g, y0 = r.top - g, x1 = r.right + g, y1 = r.bottom + g, box = $("tourBox"), w = box.offsetWidth;
+      const hole = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${x0}px ${y0}px, ${x1}px ${y0}px, ${x1}px ${y1}px, ${x0}px ${y1}px, ${x0}px ${y0}px)`;
+      $("tourVeil").style.clipPath = hole; $("tourVeil").style.webkitClipPath = hole;
+      Object.assign($("tourRing").style, { left: x0 + "px", top: y0 + "px", width: x1 - x0 + "px", height: y1 - y0 + "px" });
+      const mid = (r.left + r.right) / 2, bxLeft = Math.min(innerWidth - w - 12, Math.max(12, mid - w / 2));
+      box.style.left = bxLeft + "px"; box.style.top = y1 + 16 + "px"; box.style.setProperty("--tip", Math.min(w - 26, Math.max(26, mid - bxLeft)) + "px");
+      const n = Math.ceil(left); if (box.dataset.n !== String(n)) { box.dataset.n = n; $("tourSkip").textContent = `Skip (${n})`; }
+      requestAnimationFrame(frame);
+    })();
+  }
+
   setMode(get("sensibull_inv_last_login") ? "login" : "register");
   setView(get(VIEW_KEY) === "inv" ? "inv" : "my");
+  if (view === "my" && !isAdmin && !get(TOK_KEY)) startTour();      // new visitors only: not the admin, not someone already logged in
 })();
 </script>
 

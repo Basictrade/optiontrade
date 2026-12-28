@@ -523,6 +523,8 @@ html[data-theme="dark"] #stackTabs button[aria-current="true"] { color: #0c1118;
 #investorDash:not(.hidden), #adminInvestorDetail { display: flow-root; }
 .ip-pane .ip-two.stack-split { display: contents; }
 .stack-card.away { pointer-events: none; }
+.stack-measure .stack-card { transform: none !important; }
+.max-w-7xl { overflow-y: clip; }
 .stack-measure .stack-card, .stack-measure #stackBar, .stack-measure .stack-bar { position: static !important; }
 @media print { .stack-card { position: static !important; transform: none !important; clip-path: none !important; opacity: 1 !important; margin: 1rem 0 !important; } #stackBar { display: none !important; } }
 /* pages and tabs fade in softly when they are opened */
@@ -532,6 +534,13 @@ html[data-theme="dark"] #stackTabs button[aria-current="true"] { color: #0c1118;
 @media (prefers-reduced-motion: reduce) { #investorPortalSection, #adminAllInvestorsSection, .pane-in { animation: none !important; } }
 /* installed app: stay clear of the phone's clock and notch */
 body { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+/* phone calendar: each day's amounts shrink just enough to stay inside their box */
+@media (max-width: 640px) {
+  #calendarMultiWrap { margin-left: -10px; margin-right: -10px; }
+  html .cal-day { min-width: 0; padding: 4px 2px; overflow: hidden; }
+  html .cal-day > div { container-type: inline-size; }
+  html .cal-day .font-extrabold, html [data-cal] .cal-day .font-extrabold { font-size: min(11.5px, calc(100cqw / (var(--n, 7) * .56))); letter-spacing: -.02em; white-space: nowrap; }
+}
 html.lenis { scroll-behavior: auto !important; }
 </style>
 </head>
@@ -1684,6 +1693,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
               ${tradeItemsHtml}
             </div>
           `;
+          box.style.setProperty("--n", Math.max(5, ...g.trades.map(t => fmtSigned(t.pnl).length)));
           box.addEventListener("click", () => {
             if (own) return own.pick(isSel ? "" : iso);
             state.selectedDate = state.selectedDate === iso ? null : iso;
@@ -4748,7 +4758,7 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
   var calm = matchMedia("(prefers-reduced-motion: reduce)");
   // 100svh stays the same while a phone's address bar slides in and out
   var probe = document.createElement("div"); probe.style.cssText = "position:fixed;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none"; document.body.appendChild(probe);
-  var cards = [], deck = null, held = {}, top0 = 8, barY = 0, vh = 0, line = 0, current = null, queued = false;
+  var cards = [], deck = null, held = {}, top0 = 8, barY = 0, endY = 0, vh = 0, line = 0, current = null, queued = false;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
   function ease(v) { v = clamp(v); return v * v * (3 - 2 * v); }
@@ -4773,7 +4783,7 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
     return null;
   }
 
-  // cards scroll all the way up and off the page; a wide gap keeps the next one back until this one is leaving
+  // cards sit with the original small gap; while one is being read the next waits lower down, then glides up as this one leaves
   function measure(now) {
     var old = deck, was = cards; deck = find();
     bar.classList.toggle("hidden", !deck || deck.bar !== bar);
@@ -4781,15 +4791,15 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
     cards = deck ? deck.items.filter(function (c) { var s = c.el.offsetHeight > 0; if (c.btn) c.btn.hidden = !s; return s; }) : [];
     if (!deck) return;
     var same = old && old.key === deck.key, y = scrollY, gap = deck.box ? 16 : 20;
-    if (same && deck.box) cards.forEach(function (c, i) { if (was[i]) c.p = was[i].p; });       // a price refresh must not restart the motion
+    if (same && deck.box) cards.forEach(function (c, i) { if (was[i]) { c.p = was[i].p; c.e = was[i].e; } });       // a price refresh must not restart the motion
     top0 = parseFloat(getComputedStyle(deck.bar).top) || 8; vh = probe.offsetHeight; line = top0 + deck.bar.offsetHeight + 14;
     cards.forEach(function (c, i) {
       c.h = c.el.offsetHeight;
       c.el.style.setProperty("--gap", gap + "px");
-      gap = Math.round(vh * .42);
+      gap = deck.box ? 16 : 20;
     });
     root.classList.add("stack-measure");
-    cards.forEach(function (c) { c.flow = topOf(c.el); }); barY = topOf(deck.bar);
+    cards.forEach(function (c) { c.flow = topOf(c.el); }); barY = topOf(deck.bar); endY = root.scrollHeight - innerHeight;
     root.classList.remove("stack-measure");
     if (deck.box) { deck.box.style.minHeight = ""; deck.box.style.minHeight = deck.box.offsetHeight + "px"; }   // keeps the page from jumping while the app redraws it
     var changed = old && deck.box && old.box === deck.box && !same;
@@ -4802,22 +4812,30 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
   var last = 0, frame = 0;
   function draw(t) {
     queued = false; if (!cards.length) return;
-    var y = scrollY, n = cards.length, i, c, moving = false, now = cards[0], left = root.scrollHeight - innerHeight - y, dt = Math.min(50, t - last || 16); last = t;
+    var y = scrollY, n = cards.length, i, c, moving = false, now = cards[0], left = Math.max(0, endY - y), drop = 0, low = line - 14, dt = Math.min(50, t - last || 16); last = t;
     var follow = calm.matches ? 1 : 1 - Math.exp(-dt / 170);          // the fade trails the finger a little, so it never jumps
     for (i = 0; i < n; i++) {
       c = cards[i]; c.y = topOf(c.el) - y;
+      if (i) {
+        var up = cards[i - 1], wait = ease((up.y + up.h - low) / (vh * .45)) * clamp(left / (vh * .3)) * (calm.matches ? 0 : vh * .3);      // 0 once the card above has reached the top
+        if (c.e == null) c.e = wait;
+        c.e += (wait - c.e) * follow;
+        if (Math.abs(wait - c.e) < .3) c.e = wait; else moving = true;
+        drop += c.e; c.y += drop;
+      }
+      c.drop = drop;
       var goal = i ? clamp(Math.max((vh - c.y) / (vh * .42), c.y < vh ? 1 - left / (vh * .2) : 0)) : 1;       // fades in while it rises; complete at the end of the page
       if (c.p == null) c.p = goal;
       c.p += (goal - c.p) * follow;
       if (Math.abs(goal - c.p) < .002) c.p = goal; else moving = true;
-      if (i && (c.y < line + (vh - line) * .45 || left < 2)) now = c;
+      if (i && (c.y < line + Math.min((vh - line) * .45, cards[i - 1].h * .6) || left < 2)) now = c;
     }
     var docked = topOf(deck.bar) - y <= top0 + 1;
     for (i = 0; i < n; i++) {
       c = cards[i];
       var a = i ? ease(c.p) : 1, s = c.el.style;       // no fade on the way out: the card leaves only when its bottom edge passes the top
       s.opacity = a > .998 ? "" : a < .004 ? "0" : a.toFixed(3);
-      var move = calm.matches ? 0 : (1 - a) * 46, size = calm.matches ? 1 : 1 - (1 - a) * .03;
+      var move = calm.matches ? 0 : c.drop + (1 - a) * 46, size = calm.matches ? 1 : 1 - (1 - a) * .03;
       s.transform = move < .05 ? "" : "translate3d(0," + move.toFixed(2) + "px,0) scale(" + size.toFixed(4) + ")";
       c.el.classList.toggle("away", a < .4);
     }

@@ -984,7 +984,7 @@ body.rain-on #welcomeFloating { background: color-mix(in srgb, var(--page) 86%, 
     </div>
   </div>
 
-  <p id="appVersion">Version 28 Dec 2026, 19:17</p>
+  <p id="appVersion">Version 28 Dec 2026, 20:51</p>
   <!-- Helper -->
   <button type="button" id="botBtn" aria-expanded="false" aria-controls="botPane" aria-label="Ask a question about this app" class="falling" style="transform: translate(179px, 305.8px);"><span id="botHi" aria-hidden="true">Ask me</span><span class="jump" style="--lean: -7.94deg; --body: -2.04deg; transform: rotate(14.38deg);"><svg class="chute" viewBox="0 0 140 110" aria-hidden="true"><g fill="none" stroke="#7d8ba0" stroke-width="1.500"><path d="M7 51L56 108M38 51L62 108M70 51v48M102 51L78 108M133 51L84 108"></path></g><g stroke="#0b2a5c" stroke-width="1.500" stroke-linejoin="round"><path d="M6 52C6 20 36 2 70 2 50 12 38 30 38 52 22 43 22 43 6 52z" fill="#0065ff"></path><path d="M38 52C38 30 50 12 70 2v50C54 43 54 43 38 52z" fill="#fff"></path><path d="M102 52C102 30 90 12 70 2v50C86 43 86 43 102 52z" fill="#00d9b4"></path><path d="M134 52C134 20 104 2 70 2 90 12 102 30 102 52 118 43 118 43 134 52z" fill="#0065ff"></path></g></svg><canvas class="robot" id="robotWalk" width="200" height="205" aria-hidden="true"></canvas></span></button>
   <div id="botPane" role="dialog" aria-label="Ask about this app" hidden="">
@@ -4900,7 +4900,7 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
 (function () {
   "use strict";
   var $ = function (i) { return document.getElementById(i); }, cv = $("rainCanvas"), c = cv.getContext("2d"), pill = $("niftyPill"), btn = $("rainBtn");
-  var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789₹,.-&", CELL = 18, WIDE = 26, FRAME = 1000 / 15, calm = matchMedia("(prefers-reduced-motion: reduce)");
+  var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789₹,.-&", CELL = 18, WIDE = 26, FRAME = 1000 / 30, calm = matchMedia("(prefers-reduced-motion: reduce)");
   // green when Nifty is up, red when it is down, blue while the direction is not known
   var COLOR = { dark: { up: [24, 230, 120], down: [255, 58, 76], none: [70, 150, 255] }, light: { up: [0, 140, 75], down: [206, 24, 48], none: [40, 105, 200] } };
   // the 50 shares of the index since 30 September 2026; the server sends the current list and prices
@@ -4935,7 +4935,7 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
   function size() {
     var w = innerWidth, h = Math.max(innerHeight, cv.clientHeight); if (w === W && h <= H) return;
     W = w; H = h; R = Math.min(devicePixelRatio || 1, 2); cv.width = W * R; cv.height = H * R; drops = [];
-    for (var i = 0; i < Math.max(1, Math.floor(W / WIDE)); i++) drops.push({ y: Math.random() * 1200, v: 1.4 + Math.random() * 2.9, g: .6 + Math.random() * .4 }); // v: pixels a second
+    for (var i = 0; i < Math.max(1, Math.floor(W / WIDE)); i++) drops.push({ y: Math.random() * 1200, v: 6.55 + Math.random() * 13.57, g: .6 + Math.random() * .4 }); // v: pixels a second
     strips(); if (now) paint(now);
   }
   function draw(sec) {

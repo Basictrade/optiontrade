@@ -545,9 +545,22 @@ body { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 
 }
 html.lenis { scroll-behavior: auto !important; }
 </style>
+<style id="rainStyle">
+/* ===== falling LED rain behind the page; its colour follows Nifty ===== */
+html[data-theme] body { background: transparent; }
+#rainCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }
+html[data-theme] body.rain-on .max-w-7xl > .bg-white, html[data-theme] body.rain-on .max-w-7xl > section > .bg-white, html[data-theme] body.rain-on .max-w-7xl > section > .rounded-2xl, html[data-theme] body.rain-on .max-w-7xl > .stack-split > .bg-white, html[data-theme] body.rain-on .ip-card { background-color: color-mix(in srgb, var(--card) 93%, transparent) !important; }
+html[data-theme="light"] #rainBtn { border-color: #7fa9cb; }
+#niftyPill { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 12px; border: 1.5px solid currentColor; font-size: 13px; font-weight: 700; color: var(--mute); }
+#niftyPill[hidden] { display: none; } #niftyPill[data-dir=up] { color: var(--good); } #niftyPill[data-dir=down] { color: var(--bad); }
+#appVersion { background: var(--page); width: fit-content; margin: 0 auto 12px; padding: 2px 10px; border-radius: 8px; }
+@media print { #rainCanvas { display: none; } }
+body.rain-on #welcomeFloating { background: color-mix(in srgb, var(--page) 86%, transparent); border-radius: 14px; }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased" data-admin="1">
   <!-- Trader backgrounds: canvas + picker -->
+  <canvas id="rainCanvas" aria-hidden="true"></canvas>
   <canvas id="bgxCanvas" aria-hidden="true" width="576" height="1124"></canvas>
   <div id="bgxPanel" role="group" aria-label="Choose a background" hidden=""></div>
   <div id="bgxBar" role="toolbar" aria-label="Background controls">
@@ -612,6 +625,8 @@ html.lenis { scroll-behavior: auto !important; }
         <button type="button" id="resetFiltersBtn" class="text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition">Reset</button>
         <button type="button" id="gapBtn" aria-pressed="false" class="text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 text-slate-600 transition" title="Leaves out trades closed in the last 30 days, and live positions">Hide last 30 days: Off</button>
         <button type="button" id="themeBtn" class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Dark screen</button>
+        <button type="button" id="rainBtn" class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Stop rain</button>
+        <span id="niftyPill" role="status" hidden=""></span>
         <button type="button" id="roleToggleBtn" class="text-xs font-semibold px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition" title="Switch between Viewer (read-only) and Admin mode">Lock admin</button>
         <button type="button" id="openAddModalBtn" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">+ Update Trades</button><button type="button" id="pwaInstallBtn" class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition">Install App</button>
       </div>
@@ -969,7 +984,7 @@ html.lenis { scroll-behavior: auto !important; }
     </div>
   </div>
 
-  <p id="appVersion">Version 28 Dec 2026, 15:15</p>
+  <p id="appVersion">Version 28 Dec 2026, 19:17</p>
   <!-- Helper -->
   <button type="button" id="botBtn" aria-expanded="false" aria-controls="botPane" aria-label="Ask a question about this app" class="falling" style="transform: translate(179px, 305.8px);"><span id="botHi" aria-hidden="true">Ask me</span><span class="jump" style="--lean: -7.94deg; --body: -2.04deg; transform: rotate(14.38deg);"><svg class="chute" viewBox="0 0 140 110" aria-hidden="true"><g fill="none" stroke="#7d8ba0" stroke-width="1.500"><path d="M7 51L56 108M38 51L62 108M70 51v48M102 51L78 108M133 51L84 108"></path></g><g stroke="#0b2a5c" stroke-width="1.500" stroke-linejoin="round"><path d="M6 52C6 20 36 2 70 2 50 12 38 30 38 52 22 43 22 43 6 52z" fill="#0065ff"></path><path d="M38 52C38 30 50 12 70 2v50C54 43 54 43 38 52z" fill="#fff"></path><path d="M102 52C102 30 90 12 70 2v50C86 43 86 43 102 52z" fill="#00d9b4"></path><path d="M134 52C134 20 104 2 70 2 90 12 102 30 102 52 118 43 118 43 134 52z" fill="#0065ff"></path></g></svg><canvas class="robot" id="robotWalk" width="200" height="205" aria-hidden="true"></canvas></span></button>
   <div id="botPane" role="dialog" aria-label="Ask about this app" hidden="">
@@ -4129,6 +4144,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     if (/^ (hi|hello|hey|namaste|hii+|नमस्ते|हेलो) $/.test(q)) return "Hello! Ask me about trades, profit, your money, or how to use this app.";
     if (/^ (thanks?|thank you|shukriya|dhanyavaad|ok|okay|धन्यवाद) $/.test(q)) return "You're welcome.";
     if (/should i (buy|sell|invest|trade)|which (trade|option|stock|strike|share) (should|to|will|can i)|what (should|to) (i )?(buy|sell|trade)|\btips?\b|predict|tomorrow|will .*(market|nifty|go up|go down)|guarantee|kharid(u|oon|na)/.test(q)) return "I can't give trading advice or predictions. I can only tell you what is recorded in this app.";
+    if (/\bnifty\b/.test(q) && !/bank ?nifty/.test(q) && /\b(now|today|price|level|kitna|up|down|green|red|live)\b/.test(q) && !all.concat(live).some(t => t.name && q.includes(t.name.toLowerCase()))) return niftyLine();
+    const sharePrice = niftyShare(q); if (sharePrice && !all.concat(live).some(t => t.name && q.includes(t.name.toLowerCase()))) return sharePrice;
     if (/\b(stock|share|market) (price|rate|value)|price of (?!.*(trade|position))|(nifty|sensex|bank ?nifty|gold) .*(now|today|price|level|kitna)|(price|level|rate) .*(nifty|sensex)|icici|hdfc|reliance|\btcs\b|infosys|\bnse\b|\bbse\b/.test(q) && !all.concat(live).some(t => t.name && q.includes(t.name.toLowerCase()))) return "I don't have live market prices. I can answer anything recorded in this app: trades, dates, profit, loss, margin and your investment.";
     // names and facts shown on the page
     if (/your name|who are you|aap kaun|tum kaun|tumhara naam|aapka naam/.test(q)) return "I'm the Ask me helper of this app. I read the trades and accounts on this page and answer from them.";
@@ -4240,7 +4257,9 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     ["About the app", ["What is the YouTube channel?", "Where can I watch the videos?", "How do I open the YouTube channel?"], "youtube channel"],
     ["About the app", ["What is today's date?", "What time is it?", "What is the date and time now?"], () => `It is ${$("todayDate").textContent}, Indian time.`],
     ["About the app", ["Which version is this?", "When was this app last updated?", "What is the version number?"], () => `${$("appVersion") ? $("appVersion").textContent : "The version is not shown"} (Indian time). That is the app itself. The trades update separately, as soon as Lalit publishes them.`],
-    ["About the app", ["Can you give live market prices?", "What is the Nifty price?", "What is the share price of a company?"], () => "I don't have live market prices. The LTP shown on live trades is typed in by Lalit."],
+    ["About the app", ["Is Nifty up or down today?", "What is the Nifty price?", "Is Nifty green or red?", "Is the market up or down?", "Why is the background green?", "Why is the background red?", "Why is the background blue?", "What is the falling rain in the background?", "What are the falling letters in the background?"], () => niftyLine()],
+    ["Using the page", ["How do I stop the rain?", "How do I stop the moving background?"], () => "Press Stop rain at the top of the page. Press Start rain to bring it back. Your phone remembers the choice."],
+    ["About the app", ["Can you give live market prices?", "What is the Bank Nifty price?", "What is the Sensex price?", "What is the share price of a company?"], () => "I don't have live market prices. The LTP shown on live trades is typed in by Lalit."],
     ["About the app", ["Where does the trade data come from?", "Who enters the trades?", "Are the prices updated automatically?"], () => "Lalit enters each trade and its live price by hand, following his virtual portfolio on Sensibull. They are not pulled from the market automatically."],
     ["About the app", ["How often does the page update?", "Do I need to refresh the page?", "When will I see a new trade?"], () => "The page checks for new data about once a minute while it is open, so a new trade or price shows by itself."],
     // words
@@ -4875,6 +4894,113 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
   document.addEventListener("focusin", function (e) { cards.forEach(function (c) { if (c.el.contains(e.target) && c.el.classList.contains("away") && e.target.matches(":focus-visible")) go(c); }); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
   measure(); watch();
+})();
+</script>
+<script id="rainScript">
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); }, cv = $("rainCanvas"), c = cv.getContext("2d"), pill = $("niftyPill"), btn = $("rainBtn");
+  var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789₹,.-&", CELL = 18, WIDE = 26, FRAME = 1000 / 15, calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // green when Nifty is up, red when it is down, blue while the direction is not known
+  var COLOR = { dark: { up: [24, 230, 120], down: [255, 58, 76], none: [70, 150, 255] }, light: { up: [0, 140, 75], down: [206, 24, 48], none: [40, 105, 200] } };
+  // the 50 shares of the index since 30 September 2026; the server sends the current list and prices
+  var NAMES = "ADANIENT ADANIPORTS APOLLOHOSP ASIANPAINT AXISBANK BAJAJ-AUTO BAJFINANCE BAJAJFINSV BEL BHARTIARTL BSE CIPLA COALINDIA DRREDDY EICHERMOT ETERNAL GRASIM HCLTECH HDFCBANK HDFCLIFE HINDALCO HINDUNILVR ICICIBANK INDIGO INFY ITC JIOFIN JSWSTEEL KOTAKBANK LT M&M MARUTI MAXHEALTH NESTLEIND NTPC ONGC POWERGRID RELIANCE SBILIFE SHRIRAMFIN SBIN SUNPHARMA TCS TATACONSUM TMPV TATASTEEL TECHM TITAN TRENT ULTRACEMCO".split(" "), shares = NAMES.map(function (n) { return [n, 0]; });
+  var W = 0, H = 0, R = 1, drops = [], atlas = null, now = null, from = null, goal = null, fade = 1, raf = 0, last = 0, on = true, state = { dir: "none", at: 0 };
+  try { on = localStorage.getItem("rain_on_v1") !== "0"; } catch (_) {}
+  var theme = function () { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; };
+
+  // every character is drawn once, with its glow, and then only copied
+  function paint(rgb) {
+    var dark = theme() === "dark", s = Math.ceil(CELL * 1.7 * R), a = document.createElement("canvas"), x = a.getContext("2d"), col = "rgb(" + rgb.map(Math.round).join(",") + ")";
+    a.width = s * CHARS.length; a.height = s * 2; x.font = "700 " + CELL * .84 * R + "px ui-monospace, Menlo, Consolas, monospace"; x.textAlign = "center"; x.textBaseline = "middle";
+    for (var r = 0; r < 2; r++) for (var i = 0; i < CHARS.length; i++) {
+      x.shadowColor = col; x.shadowBlur = (r ? 9 : 4) * R; x.fillStyle = r && dark ? "#ffffff" : col;
+      x.fillText(CHARS[i], s * (i + .5), s * (r + .5)); if (r) x.fillText(CHARS[i], s * (i + .5), s * (r + .5));
+    }
+    atlas = { a: a, s: s }; now = rgb;
+  }
+  function rupees(p) { return p >= 100 ? Math.round(p).toLocaleString("en-IN") : p.toFixed(1); }
+  // each column is an endless strip: share name, then its price, then a gap
+  function strips() {
+    drops.forEach(function (d, i) {
+      d.s = []; var each = Math.max(4, Math.ceil(shares.length / drops.length));
+      for (var j = 0; j < each; j++) {
+        var h = shares[(i * each + j) % shares.length];
+        h[0].split("").forEach(function (x) { d.s.push([CHARS.indexOf(x), 0]); }); d.s.push(null);
+        if (h[1]) ("₹" + rupees(h[1])).split("").forEach(function (x) { d.s.push([CHARS.indexOf(x), 1]); });
+        d.s.push(null, null, null, null);
+      }
+    });
+  }
+  function size() {
+    var w = innerWidth, h = Math.max(innerHeight, cv.clientHeight); if (w === W && h <= H) return;
+    W = w; H = h; R = Math.min(devicePixelRatio || 1, 2); cv.width = W * R; cv.height = H * R; drops = [];
+    for (var i = 0; i < Math.max(1, Math.floor(W / WIDE)); i++) drops.push({ y: Math.random() * 1200, v: 1.4 + Math.random() * 2.9, g: .6 + Math.random() * .4 }); // v: pixels a second
+    strips(); if (now) paint(now);
+  }
+  function draw(sec) {
+    if (fade < 1) { fade = Math.min(1, fade + .06); paint(goal.map(function (v, i) { return from[i] + (v - from[i]) * fade; })); }
+    c.clearRect(0, 0, cv.width, cv.height);
+    var strong = theme() === "dark" ? 1 : .72, s = atlas.s, step = W / drops.length, off = s / 2;
+    drops.forEach(function (d, i) {
+      d.y += d.v * sec; var n = d.s.length, first = Math.floor(d.y / CELL), slip = d.y - first * CELL, x = (i + .5) * step * R - off;
+      for (var row = -1; row * CELL < H; row++) {
+        var ch = d.s[((row - first) % n + n) % n]; if (!ch || ch[0] < 0) continue;
+        c.globalAlpha = strong * d.g * (ch[1] ? 1 : .8);
+        c.drawImage(atlas.a, ch[0] * s, ch[1] ? s : 0, s, s, x, (row * CELL + slip + CELL / 2) * R - off, s, s);
+      }
+    });
+    c.globalAlpha = 1;
+  }
+  function loop(t) { raf = requestAnimationFrame(loop); if (t - last < FRAME - 2) return; var sec = Math.min(.2, (t - last) / 1000); last = t; draw(sec); }
+  function run() {
+    cancelAnimationFrame(raf); raf = 0; document.body.classList.toggle("rain-on", on); cv.style.display = on ? "" : "none";
+    btn.textContent = on ? "Stop rain" : "Start rain"; if (!on) return;
+    size(); if (calm.matches) { if (goal) paint(goal); fade = 1; draw(0); } else if (!document.hidden) raf = requestAnimationFrame(loop);
+  }
+  function recolour() { var g = COLOR[theme()][state.dir] || COLOR[theme()].none; if (goal && goal.join() === g.join()) return; from = now || g; goal = g; fade = now ? 0 : 1; if (!now) paint(g); if (on && calm.matches) run(); }
+
+  // ---------- Nifty: asked from the app's own server once a minute in market hours ----------
+  function clock(ms) { return new Date(ms + 19800000).toISOString().slice(11, 16); }
+  function open() { var d = new Date(Date.now() + 19800000), m = d.getUTCHours() * 60 + d.getUTCMinutes(), w = d.getUTCDay(); return w > 0 && w < 6 && m >= 550 && m <= 945; }
+  function show() {
+    var admin = document.body.dataset.admin === "1", known = state.dir === "up" || state.dir === "down";
+    pill.hidden = !known && !admin; pill.dataset.dir = state.dir;
+    pill.textContent = known ? "Nifty " + (state.dir === "up" ? "▲ up" : "▼ down") : "Nifty not connected";
+    pill.title = known ? "Compared with the previous close. Last update " + clock(state.at) + " Indian time." : "The server has no Nifty source yet.";
+  }
+  window.niftyLine = function () {
+    if (state.dir !== "up" && state.dir !== "down") return "I can't see Nifty's direction right now, so the background is blue. It turns green when Nifty is up and red when it is down.";
+    var day = new Date(state.at + 19800000).toISOString().slice(0, 10), today = new Date(Date.now() + 19800000).toISOString().slice(0, 10) === day;
+    var priced = shares.some(function (h) { return h[1]; });
+    return "Nifty was " + (state.dir === "up" ? "up (green)" : "down (red)") + " against its previous close at the last update, " + clock(state.at) + " Indian time" + (today ? " today" : " on " + day.split("-").reverse().join(".")) + ". The background colour follows it. " + (priced ? "The falling letters are the Nifty 50 shares with their prices from Google. Prices can be up to 20 minutes late." : "The falling letters are the names of the Nifty 50 shares.");
+  };
+  // "price of Reliance": the same Google price that falls in the background
+  var SAY = { INFY: "infosys", SBIN: "sbi|state bank", LT: "larsen|l&t|l & t", "M&M": "mahindra & mahindra|mahindra and mahindra", HDFCBANK: "hdfc bank", HDFCLIFE: "hdfc life", ICICIBANK: "icici", AXISBANK: "axis", KOTAKBANK: "kotak", BHARTIARTL: "airtel|bharti", ASIANPAINT: "asian paints?", MARUTI: "maruti", SUNPHARMA: "sun pharma", TATASTEEL: "tata steel", TMPV: "tata motors", TATACONSUM: "tata consumer", BAJFINANCE: "bajaj finance", BAJAJFINSV: "bajaj finserv", "BAJAJ-AUTO": "bajaj auto", HINDUNILVR: "hindustan unilever|hul", NESTLEIND: "nestle", ULTRACEMCO: "ultratech", POWERGRID: "power ?grid", COALINDIA: "coal india", ETERNAL: "eternal|zomato", ADANIENT: "adani enterprises?", ADANIPORTS: "adani ports?", APOLLOHOSP: "apollo", DRREDDY: "dr\\.? ?reddy'?s?", EICHERMOT: "eicher", HCLTECH: "hcl", JIOFIN: "jio", JSWSTEEL: "jsw", MAXHEALTH: "max health\\w*", SHRIRAMFIN: "shriram", SBILIFE: "sbi life", TECHM: "tech mahindra", GRASIM: "grasim" };
+  window.niftyShare = function (q) {
+    if (!/\b(price|rate|share|stock|kitna|bhav|value)\b/.test(q)) return "";
+    var best = null, len = 0;
+    shares.forEach(function (h) { var m = new RegExp("(?:^|[^a-z])(" + h[0].toLowerCase() + (SAY[h[0]] ? "|" + SAY[h[0]] : "") + ")(?![a-z])").exec(q); if (m && m[1].length > len) { best = h; len = m[1].length; } });
+    return best && best[1] ? best[0] + " was ₹" + best[1].toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " at the last update from Google. It can be up to 20 minutes late. This is information only, not advice." : "";
+  };
+  var asked = 0;
+  function ask(force) {
+    if (document.hidden || (!force && Date.now() - asked < (open() ? 55000 : 900000))) return; asked = Date.now();
+    var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 12000);
+    fetch(WORKER_BASE + "/nifty", { signal: stop.signal, cache: "no-store", credentials: "omit" }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) { state = d && d.ok && (d.dir === "up" || d.dir === "down") && +d.at ? { dir: d.dir, at: +d.at } : { dir: "none", at: 0 };
+        var list = (d && Array.isArray(d.stocks) ? d.stocks : []).filter(function (h) { return Array.isArray(h) && /^[A-Z0-9&-]{2,12}$/.test(h[0]) && h[1] >= 0; }).slice(0, 60);
+        if (list.length && list.join() !== shares.join()) { shares = list; strips(); if (on && calm.matches) draw(0); } })
+      .catch(function () { if (Date.now() - state.at > 1800000 && open()) state = { dir: "none", at: 0 }; })
+      .finally(function () { clearTimeout(t); recolour(); show(); });
+  }
+  btn.addEventListener("click", function () { on = !on; try { localStorage.setItem("rain_on_v1", on ? "1" : "0"); } catch (_) {} run(); });
+  addEventListener("resize", function () { if (on) { size(); if (calm.matches) draw(0); } });
+  document.addEventListener("visibilitychange", function () { run(); ask(); });
+  calm.addEventListener("change", run);
+  new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ["data-admin"] });
+  size(); recolour(); run(); show(); ask(true); setInterval(ask, 20000);
 })();
 </script>
 </body></html>

@@ -494,6 +494,9 @@ html[data-theme] .ip .trades-table th { text-align: center; } html[data-theme] .
 .wa-form small { font-size: 13.5px; line-height: 1.35; } .wa-form small:empty { display: none; }
 .ip-tabs:has([data-tab=wa]) { grid-auto-columns: auto; } @media (max-width: 700px) { .ip-tabs:has([data-tab=wa]) { grid-auto-flow: row; grid-template-columns: repeat(4, auto); } .ip-tabs [data-tab=wa] { grid-column: 1 / -1; } .ip-tabs [data-tab=wa][aria-selected=false] { border: 1px solid var(--edge); } }
 #botLog .wa-form textarea { min-height: 58px; height: 58px; }
+#botLog .wa-tell { width: 100%; } #botLog .wa-tell textarea { height: 84px; font-size: 16px; } .tell-body { display: flex; flex-direction: column; gap: 8px; } .tell-body:empty { display: none; }
+.tell-list > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--edge); font-size: 14px; } .tell-list span { min-width: 0; overflow-wrap: anywhere; } .tell-list .done span { color: var(--mute); }
+.tell-list button, .tell-group { flex-shrink: 0; min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1.5px solid var(--fieldEdge); font-weight: 600; font-size: 13.5px; } .tell-no { font-size: 13.5px; color: var(--mute); overflow-wrap: anywhere; }
 html[data-theme="light"] #dateBand > *, html[data-theme="light"] nav[aria-label="App Views"] { border-color: var(--edge); }
 html[data-theme="light"] :is(.text-emerald-600,.text-emerald-700) { color: #03613f; } html[data-theme="light"] :is(.text-rose-600,.text-rose-700) { color: #a81836; }
 html[data-theme="light"] .text-slate-400 { color: #4a5a70; } html[data-theme="light"] :is(#resetFiltersBtn,#gapBtn,#themeBtn,#roleToggleBtn) { border-color: #7fa9cb; }
@@ -1030,7 +1033,7 @@ html[data-theme="light"] #dayArrow { color: #c77700; }
     </div>
   </div>
 
-  <p id="appVersion">Version 29 Dec 2026, 09:39</p>
+  <p id="appVersion">Version 29 Dec 2026, 11:58</p>
   <!-- Helper -->
   <button type="button" id="botBtn" aria-expanded="false" aria-controls="botPane" aria-label="Ask a question about this app" class="falling" style="transform: translate(179px, 305.8px);"><span id="botHi" aria-hidden="true">Ask me</span><span class="jump" style="--lean: -7.94deg; --body: -2.04deg; transform: rotate(14.38deg);"><svg class="chute" viewBox="0 0 140 110" aria-hidden="true"><g fill="none" stroke="#7d8ba0" stroke-width="1.500"><path d="M7 51L56 108M38 51L62 108M70 51v48M102 51L78 108M133 51L84 108"></path></g><g stroke="#0b2a5c" stroke-width="1.500" stroke-linejoin="round"><path d="M6 52C6 20 36 2 70 2 50 12 38 30 38 52 22 43 22 43 6 52z" fill="#0065ff"></path><path d="M38 52C38 30 50 12 70 2v50C54 43 54 43 38 52z" fill="#fff"></path><path d="M102 52C102 30 90 12 70 2v50C86 43 86 43 102 52z" fill="#00d9b4"></path><path d="M134 52C134 20 104 2 70 2 90 12 102 30 102 52 118 43 118 43 134 52z" fill="#0065ff"></path></g></svg><canvas class="robot" id="robotWalk" width="200" height="205" aria-hidden="true"></canvas></span></button>
   <div id="botPane" role="dialog" aria-label="Ask about this app" hidden="">
@@ -2539,7 +2542,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
         return;
       }
       const margin = marginRaw > 0 && marginRaw < 1000 ? Math.round(marginRaw * 100000) : Math.round(marginRaw || 0);
-      OPEN_POSITIONS.unshift({
+      const added = {
         id: "open_" + Date.now(),
         name,
         strategy,
@@ -2553,11 +2556,13 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
         entryDate: localToday(),
         openedAt: Date.now(),
         source: "manual",
-      });
+      };
+      OPEN_POSITIONS.unshift(added);
       saveOpenPositions();
       closeLiveForm();
       renderLivePositions();
       showToast(`Added live position: ${name}`);
+      document.dispatchEvent(new CustomEvent("trade:added", { detail: added }));   // the robot offers to tell the investors
     });
 
     // --- Read-only Live Feed (Cloudflare Worker / Zerodha Kite Personal API) ---
@@ -4381,6 +4386,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     // admin
     ["For the admin", ["How do I log in as admin?", "Where do I enter the PIN?", "How do I open the All investors page?"], () => "Press Admin login at the top and enter the PIN set on the Cloudflare server. The All investors tab then appears."],
     ["For the admin", ["How do I add a new trade?", "How do I add a position?", "How do I enter a live trade?"], "how do i add a position"],
+    ["For the admin", ["How do I tell investors about a new trade?", "How do I send a trade to all investors on WhatsApp?", "Does the app send WhatsApp messages by itself?"], () => "Admin only: when you save a new position, I open with a message ready. Press Send for each investor, and WhatsApp opens with the message filled in. Press send there. Nothing goes out by itself. To do it later, press WhatsApp to investors below this chat. It uses the newest live trade."],
     ["For the admin", ["How do I close a trade?", "How do I square off a position?"], "how do i square off"],
     ["For the admin", ["How do I update the live price?", "How do I change the LTP?"], () => "Admin only: type the new price in the Live LTP box of that position. Investors see the new value within about a minute."],
     ["For the admin", ["Why can investors not see my new trade?", "What does the orange button mean?", "What does the orange bar mean?", "What does publish mean?"], () => "A solid orange button at the top means the change is saved on your device only. Enter your PIN or press Publish now, and investors will see it within about a minute."],
@@ -4540,7 +4546,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   const UNABLE = "I am unable to answer your question. Please send a message to our team by replying to this message.";
   // the reply box under that message
   function teamBox(start) { log.querySelectorAll(".wa-form").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "wa-form"; log.appendChild(d); whatsappForm(d, start); log.scrollTop = log.scrollHeight; }
-  function chips() { $("botChips").querySelectorAll("button:not(#botAll)").forEach(b => b.remove()); (profile ? ["My profit", "My cash", "First trade", "Live trades"] : ["First trade", "Total profit", "Loss trades list", "Days since first trade"]).forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => ask(t)); $("botChips").appendChild(b); }); }
+  function chips() { $("botChips").querySelectorAll("button:not(#botAll)").forEach(b => b.remove()); (profile ? ["My profit", "My cash", "First trade", "Live trades"] : ["First trade", "Total profit", "Loss trades list", "Days since first trade"]).forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => ask(t)); $("botChips").appendChild(b); });
+    if (isAdmin && OPEN_POSITIONS.length) { const b = document.createElement("button"); b.type = "button"; b.textContent = "WhatsApp to investors"; b.addEventListener("click", () => offerTell(OPEN_POSITIONS[0], false)); $("botChips").appendChild(b); } }
   async function toggleBot(on) {
     pane.hidden = !on; bot.setAttribute("aria-expanded", String(on)); bot.classList.toggle("open", on);
     if (!on) { hush(); if (act !== "fall") { if (box && !onScreen(ground() + bot.offsetHeight)) box = null; stand(); } return bot.focus({ preventScroll: true }); }
@@ -4549,6 +4556,71 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     if (isAdmin && sessionAdminPin) { const r = await api("/investors", null, { "X-Admin-Pin": sessionAdminPin }); if (r.ok) { investors = (r.investors || []).filter(p => !removed.has(idOf(p))); bank = null; } }
     getBank(); chips(); if (matchMedia("(pointer: fine)").matches) $("botInput").focus();
   }
+  // ---------- admin: after a new trade, the robot offers a WhatsApp message to every investor ----------
+  // Nothing goes out by itself: each button opens WhatsApp with the message filled in, and the admin presses send there.
+  const TOLD_KEY = "sensibull_wa_told_v1";      // trade id -> login names already opened (no phone numbers are kept)
+  let tell = null;                              // the trade on the card, and the message as edited
+  function toldMap() { try { return JSON.parse(get(TOLD_KEY)) || {}; } catch (_) { return {}; } }
+  function markTold(id, u) { const m = toldMap(), live = new Set(OPEN_POSITIONS.map(t => String(t.id))); Object.keys(m).forEach(k => { if (!live.has(k)) delete m[k]; }); m[id] = [...new Set([...(m[id] || []), u])]; put(TOLD_KEY, JSON.stringify(m)); }
+  // digits with the country code, or "" when it is not certain. Ten digits means an Indian mobile.
+  function waNumber(raw) {
+    const text = String(raw || "").trim(); let d = text.replace(/\D/g, ""), code = text.startsWith("+");
+    if (!code && d.startsWith("00")) { d = d.slice(2); code = true; }
+    const ten = d.replace(/^91(?=0?[6-9]\d{9}$)/, "").replace(/^0(?=[6-9]\d{9}$)/, "");
+    if (/^[6-9]\d{9}$/.test(ten) && (!code || d.startsWith("91"))) return "91" + ten;
+    return !d.startsWith("91") && (code ? /^[1-9]\d{7,14}$/ : /^[1-9]\d{10,14}$/).test(d) ? d : "";      // 11 or more digits already carry a country code
+  }
+  // krish's format: NIFTY strike, expiry, @premium, date and time. No call/put and no buy/sell.
+  function tradeMessage(t) {
+    let n = String(t.name || "").replace(/\b(CE|PE|call|put|buy|sell|long|short)\b/gi, " ").replace(/(\d)(CE|PE)\b/gi, "$1 ")
+      .replace(/\b\d{1,2}(st|nd|rd|th)?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b(\s+(20)?\d\d\b)?/gi, " ").replace(/\s+/g, " ").trim();
+    if (!/[a-z]/i.test(n)) n = `NIFTY ${n}`.trim();
+    const at = t.openedAt ? `${day(istDay(t.openedAt))}, ${clockOf(t.openedAt).replace(/:\d\d(?= )/, "")}` : "";
+    return [n.replace(/\bnifty\b/gi, "NIFTY"), t.expiry ? `expiry ${day(t.expiry)}` : "", `@${price(t.entryPrice)}`, at].filter(Boolean).join(" ");
+  }
+  function drawTell() {
+    const old = log.querySelector(".wa-tell"); if (!old || !tell) return;
+    const t = tell.t, said = new Set(toldMap()[t.id] || []), seen = new Set(), can = [], no = [];
+    investors.forEach(p => { const n = waNumber(p.phone); if (!n) no.push(p); else if (!seen.has(n)) { seen.add(n); can.push({ p, n }); } });
+    const left = can.filter(x => !said.has(x.p.username)), nm = p => p.name || p.username;
+    old.innerHTML = `<div class="tell-body tell-top"></div><small role="status"></small><label>Message<textarea rows="3" maxlength="1500"></textarea></label><div class="tell-body tell-rest"></div>`;
+    const area = old.querySelector("textarea"), first = old.querySelector(".tell-top"), body = old.querySelector(".tell-rest"), note = old.querySelector("small");
+    area.value = tell.text; area.addEventListener("input", () => { tell.text = area.value; note.textContent = ""; });
+    const button = (text, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = text; b.addEventListener("click", fn); return b; };
+    const open = n => { if (!area.value.trim()) { note.textContent = "Please type a message first."; area.focus(); return false; } window.open(`https://wa.me/${n}?text=${encodeURIComponent(area.value.trim())}`, "_blank", "noopener"); return true; };
+    const send = x => { if (!open(x.n)) return; markTold(t.id, x.p.username); drawTell(); const s = log.querySelector(".wa-tell small"); if (s) s.textContent = `WhatsApp is opening for ${nm(x.p)}. Press send there, then come back here.`; };
+    if (!sessionAdminPin) { note.textContent = "Enter your PIN to see your investors and publish the trade."; first.appendChild(button("Enter PIN", "wa-btn", askPin)); return; }
+    if (tell.loading) { note.textContent = "Loading your investors"; return; }
+    if (tell.error) { note.textContent = tell.error; first.appendChild(button("Try again", "wa-btn", loadTell)); }
+    else {
+      if (left.length) first.appendChild(button(`Send to ${nm(left[0].p)} (${can.length - left.length + 1} of ${can.length})`, "wa-btn", () => send(left[0])));
+      else note.textContent = can.length ? "WhatsApp was opened for every investor with a phone number." : investors.length ? "No investor has given a phone number that WhatsApp can use." : "Nobody has signed up yet.";
+      if (can.length) { const list = document.createElement("div"); list.className = "tell-list";
+        can.forEach(x => { const row = document.createElement("div"), who = document.createElement("span"), done = said.has(x.p.username); who.textContent = `${nm(x.p)} (number ending ${x.n.slice(-4)})`; const b = button(done ? "Open again" : "Send", "", () => send(x)); b.setAttribute("aria-label", `${b.textContent}: ${nm(x.p)}`); row.append(who, b); if (done) row.className = "done"; list.appendChild(row); });
+        body.appendChild(list); }
+      [["No phone number given", no.filter(p => !String(p.phone || "").trim())], ["Phone number looks wrong, check it in All investors", no.filter(p => String(p.phone || "").trim())]].forEach(([t, l]) => { if (!l.length) return; const d = document.createElement("div"); d.className = "tell-no"; d.textContent = `${t}: ${l.map(nm).join(", ")}.`; body.appendChild(d); });
+    }
+    body.appendChild(button("Send once to a WhatsApp group", "tell-group", () => { if (open("")) note.textContent = "WhatsApp is opening. Choose the group, then press send."; }));
+  }
+  async function loadTell() {
+    if (!tell) return; const mine = tell;
+    if (sessionAdminPin) { mine.loading = true; mine.error = ""; drawTell(); const r = await api("/investors", null, { "X-Admin-Pin": sessionAdminPin }); mine.loading = false;
+      if (!isAdmin) return;
+      if (r.ok) { investors = (r.investors || []).filter(p => !removed.has(idOf(p))); bank = null; } else mine.error = r.status === 401 ? "The server did not accept the PIN. Lock admin and log in again." : "Your investors could not be loaded. Check your internet and try again."; }
+    if (tell === mine) drawTell();
+  }
+  function offerTell(t, isNew) {
+    if (!isAdmin || !t) return;
+    tell = { t, text: tradeMessage(t) }; showBank(false); $("botSug").innerHTML = "";
+    if (pane.hidden) toggleBot(true);
+    log.querySelectorAll(".wa-form").forEach(e => e.remove());
+    const ask = isNew ? "New trade added. Do you want to tell your investors on WhatsApp?" : "Do you want to tell your investors about this trade on WhatsApp?";
+    say(`${ask}\n${label(t)}`, "bot"); const top = log.lastElementChild;
+    const d = document.createElement("div"); d.className = "wa-form wa-tell"; log.appendChild(d); drawTell(); log.scrollTop = Math.max(0, top.offsetTop - 8);
+    if (isNew) speakUp(ask); loadTell();
+  }
+  document.addEventListener("trade:added", e => offerTell(e.detail, true));
+  document.addEventListener("role:change", () => { if (!isAdmin) tell = null; else if (log.querySelector(".wa-tell")) loadTell(); });
   $("botForm").addEventListener("submit", e => { e.preventDefault(); showBank(false); ask($("botInput").value); $("botInput").value = ""; });
   $("botInput").addEventListener("input", suggest); $("botAll").addEventListener("click", () => showBank($("botBank").hidden));
   $("botClose").addEventListener("click", () => toggleBot(false));

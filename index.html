@@ -593,6 +593,13 @@ header #syncBar.waiting #syncBtn, html[data-theme="dark"] header #syncBar.waitin
 #tradesTableBody tr.flash-day { background: rgba(240, 200, 102, .16); } #tradesTableBody tr.flash-day > td:first-child { animation: tradeFlash 1.8s ease-in-out infinite; border-radius: 8px; }
 #pnlChart { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #tradesTableBody tr.flash-day > td:first-child { animation: none; background: #f0c866; color: #14100a; } }
+/* the arrow from a day's bar to its trades: drawn behind the figures and never more than half visible, so nothing is covered */
+.duo { position: relative; } #dayArrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0; color: #f0c866; display: none; }
+html[data-theme="light"] #dayArrow { color: #c77700; }
+.duo-left, #duoRight { position: relative; z-index: 1; } @media (min-width: 1100px) { #dayArrow { display: block; } #dayArrow.on { animation: arrowFlash 1.8s ease-in-out infinite; } }
+@keyframes arrowFlash { 0%, 100% { opacity: .12; } 50% { opacity: .5; } }
+#dayArrow path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; } #dayArrow .line { stroke-width: 9; } #dayArrow .group { stroke-width: 5; } #dayArrow .head { fill: currentColor; stroke-width: 3; }
+@media (prefers-reduced-motion: reduce) { #dayArrow.on { animation: none; opacity: .4; } }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased" data-admin="1">
@@ -875,7 +882,7 @@ header #syncBar.waiting #syncBtn, html[data-theme="dark"] header #syncBar.waitin
           <tbody id="tradesTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
-      </div><div id="duoRight"></div></div>
+      </div><div id="duoRight"></div><svg id="dayArrow" aria-hidden="true"><path class="group"></path><path class="line"></path><path class="head"></path></svg></div>
     </section>
 
     <!-- Main Visual Row: Graph 1 (Horizontal P&L) + Section 2 (Monthly Calendar) -->
@@ -1023,7 +1030,7 @@ header #syncBar.waiting #syncBtn, html[data-theme="dark"] header #syncBar.waitin
     </div>
   </div>
 
-  <p id="appVersion">Version 29 Dec 2026, 09:13</p>
+  <p id="appVersion">Version 29 Dec 2026, 09:39</p>
   <!-- Helper -->
   <button type="button" id="botBtn" aria-expanded="false" aria-controls="botPane" aria-label="Ask a question about this app" class="falling" style="transform: translate(179px, 305.8px);"><span id="botHi" aria-hidden="true">Ask me</span><span class="jump" style="--lean: -7.94deg; --body: -2.04deg; transform: rotate(14.38deg);"><svg class="chute" viewBox="0 0 140 110" aria-hidden="true"><g fill="none" stroke="#7d8ba0" stroke-width="1.500"><path d="M7 51L56 108M38 51L62 108M70 51v48M102 51L78 108M133 51L84 108"></path></g><g stroke="#0b2a5c" stroke-width="1.500" stroke-linejoin="round"><path d="M6 52C6 20 36 2 70 2 50 12 38 30 38 52 22 43 22 43 6 52z" fill="#0065ff"></path><path d="M38 52C38 30 50 12 70 2v50C54 43 54 43 38 52z" fill="#fff"></path><path d="M102 52C102 30 90 12 70 2v50C86 43 86 43 102 52z" fill="#00d9b4"></path><path d="M134 52C134 20 104 2 70 2 90 12 102 30 102 52 118 43 118 43 134 52z" fill="#0065ff"></path></g></svg><canvas class="robot" id="robotWalk" width="200" height="205" aria-hidden="true"></canvas></span></button>
   <div id="botPane" role="dialog" aria-label="Ask about this app" hidden="">
@@ -4298,7 +4305,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     ["About the app", ["What is today's date?", "What time is it?", "What is the date and time now?"], () => `It is ${$("todayDate").textContent}, Indian time.`],
     ["About the app", ["Which version is this?", "When was this app last updated?", "What is the version number?"], () => `${$("appVersion") ? $("appVersion").textContent : "The version is not shown"} (Indian time). That is the app itself. The trades update separately, as soon as Lalit publishes them.`],
     ["About the app", ["Is Nifty up or down today?", "What is the Nifty price?", "Is Nifty green or red?", "Is the market up or down?", "Why is the background green?", "Why is the background red?", "Why is the background blue?", "What is the falling rain in the background?", "What are the falling letters in the background?"], () => niftyLine()],
-    ["Using the page", ["Which trades made this bar in the chart?", "How do I see the trade number of a bar?"], () => "On a computer, move the cursor over a day in the margin and profit chart. The numbers of that day's trades flash slowly in the table on the left. On a phone, tap the bar to see only that day's trades."],
+    ["Using the page", ["Which trades made this bar in the chart?", "How do I see the trade number of a bar?"], () => "On a computer, move the cursor over a day in the margin and profit chart. The numbers of that day's trades flash slowly in the table on the left, and an arrow points to them. On a phone, tap the bar to see only that day's trades."],
     ["Using the page", ["How do I stop the rain?", "How do I stop the moving background?"], () => "Press Stop rain at the top of the page. Press Start rain to bring it back. Your phone remembers the choice."],
     ["About the app", ["Can you give live market prices?", "What is the Bank Nifty price?", "What is the Sensex price?", "What is the share price of a company?"], () => "I don't have live market prices. The LTP shown on live trades is typed in by Lalit."],
     ["About the app", ["Where does the trade data come from?", "Who enters the trades?", "Are the prices updated automatically?"], () => "Lalit enters each trade and its live price by hand, following his virtual portfolio on Sensibull. They are not pulled from the market automatically."],
@@ -4812,6 +4819,7 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
   var right = document.getElementById("duoRight"), cal = document.getElementById("calendarMultiWrap").closest(".rounded-2xl");
   while (right.firstElementChild) cal.parentElement.insertBefore(right.firstElementChild, cal);
   document.querySelectorAll("tr.flash-day").forEach(function (t) { t.classList.remove("flash-day"); });
+  document.getElementById("dayArrow").classList.remove("on");
   document.querySelectorAll('body > div[style*="100svh"]').forEach(function (d) { d.remove(); });
   document.documentElement.classList.remove("lenis", "lenis-smooth", "lenis-scrolling", "lenis-stopped", "stack-measure");
 })();
@@ -4956,22 +4964,38 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
   }
   // cursor on a day in the chart: that day's trade numbers flash slowly in the table
   var day = null, box = document.querySelector(".duo-left > .overflow-x-auto"), glide = 0;
-  function unflash() { day = null; clearTimeout(glide); document.querySelectorAll("tr.flash-day").forEach(function (t) { t.classList.remove("flash-day"); }); }
+  // a thick smooth arrow from the bar to its trades; it follows while either side scrolls
+  var arrow = document.getElementById("dayArrow"), duo = arrow.parentElement, side = document.querySelector(".duo-scroll"), marked = [], loop = 0, lastY = null, shape = "";
+  function point() {
+    loop = 0; if (!day || !marked.length || !marked[0].isConnected) { arrow.classList.remove("on"); return; }
+    loop = requestAnimationFrame(point);
+    var o = duo.getBoundingClientRect(), b = box.getBoundingClientRect(), v = side.getBoundingClientRect(), k = canvas.getBoundingClientRect(), ch = Chart.getChart(canvas), i = (canvas.dayList || []).indexOf(day); if (!ch || i < 0) return;
+    var min = b.top + box.querySelector("thead").offsetHeight + 4, max = b.top + box.clientHeight - 4, from = k.top + ch.scales.y.getPixelForValue(i);
+    var a = Math.max(min, marked[0].getBoundingClientRect().top + 5), z = Math.min(max, marked[marked.length - 1].getBoundingClientRect().bottom - 5), seen = z - a > 12 && from > v.top && from < v.bottom;
+    arrow.classList.toggle("on", seen); if (!seen) return;
+    var x1 = k.left - o.left + 4, x2 = marked[0].cells[4].getBoundingClientRect().right - o.left + 10, y1 = from - o.top, y2 = (a + z) / 2 - o.top, m = (x1 - x2 - 26) * .55; a -= o.top; z -= o.top;
+    var d = [x1, y1, x2, y2, a, z].map(Math.round).join(); if (d === shape) return; shape = d;
+    arrow.querySelector(".group").setAttribute("d", "M" + (x2 - 7) + " " + a + "Q" + x2 + " " + a + " " + x2 + " " + (a + 7) + "V" + (z - 7) + "Q" + x2 + " " + z + " " + (x2 - 7) + " " + z);
+    arrow.querySelector(".line").setAttribute("d", "M" + x1 + " " + y1 + "C" + (x1 - m) + " " + y1 + " " + (x2 + 26 + m) + " " + y2 + " " + (x2 + 27) + " " + y2);
+    arrow.querySelector(".head").setAttribute("d", "M" + (x2 + 8) + " " + y2 + "l20 -12v24z");
+  }
+  function unflash() { marked = []; arrow.classList.remove("on"); day = null; clearTimeout(glide); document.querySelectorAll("tr.flash-day").forEach(function (t) { t.classList.remove("flash-day"); }); }
   function flash(iso) {
     if (iso === day) return; unflash(); day = iso; if (!iso) return;
     var rows = [].filter.call(document.querySelectorAll("#tradesTableBody tr"), function (t) { return t.dataset.day === iso; }); if (!rows.length) return;
-    rows.forEach(function (t) { t.classList.add("flash-day"); });
+    rows.forEach(function (t) { t.classList.add("flash-day"); }); marked = rows; if (!loop) loop = requestAnimationFrame(point);
     glide = setTimeout(function () {                       // bring them into view inside the table only; the page itself does not move
       var b = box.getBoundingClientRect(), head = box.querySelector("thead").offsetHeight, a = rows[0].getBoundingClientRect().top - b.top - head, z = rows[rows.length - 1].getBoundingClientRect().bottom - b.top;
       if (a < 0 || z > box.clientHeight) box.scrollTo({ top: box.scrollTop + a - Math.max(8, (box.clientHeight - head - (z - a - head)) / 2), behavior: calm.matches ? "auto" : "smooth" });
     }, 160);
   }
-  canvas.addEventListener("pointermove", function (e) {
-    if (e.pointerType === "touch" || !wide.matches || !window.Chart || !Chart.getChart) return;
-    var ch = Chart.getChart(canvas), r = canvas.getBoundingClientRect(), y = e.clientY - r.top; if (!ch) return;
-    var ok = y >= ch.chartArea.top && y <= ch.chartArea.bottom; flash(ok ? (canvas.dayList || [])[Math.round(ch.scales.y.getValueForPixel(y))] || null : null);
-  });
-  canvas.addEventListener("pointerleave", unflash);
+  function under(clientY) {
+    if (!wide.matches || !window.Chart || !Chart.getChart) return; var ch = Chart.getChart(canvas), y = clientY - canvas.getBoundingClientRect().top; if (!ch) return;
+    flash(y >= ch.chartArea.top && y <= ch.chartArea.bottom ? (canvas.dayList || [])[Math.round(ch.scales.y.getValueForPixel(y))] || null : null);
+  }
+  canvas.addEventListener("pointermove", function (e) { if (e.pointerType !== "touch") { lastY = e.clientY; under(lastY); } });
+  canvas.addEventListener("pointerleave", function () { lastY = null; unflash(); });
+  side.addEventListener("scroll", function () { if (lastY !== null) under(lastY); }, { passive: true });
   wide.addEventListener("change", place); place();
 })();
 </script>

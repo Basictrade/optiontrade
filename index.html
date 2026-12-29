@@ -323,6 +323,7 @@ html[data-theme] #livePositionForm button[type=submit] { background: var(--go); 
 #livePositionForm button, #updateModal button { min-height: 42px; font-size: 14px !important; }
 #updateModal { overflow-y: auto; }
 #updateModal > div { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.ltp-note { font-size: 10px; line-height: 1.3; margin-top: 2px; color: #64748b; } .ltp-note button { text-decoration: underline; font-weight: 600; } body.viewer-mode .ltp-note { display: none; }
 body.viewer-mode input[data-ltp-id] { border-color: transparent !important; background: transparent !important; }
 .contract-line { font-size: 11px; color: var(--mute); margin-top: 2px; line-height: 1.35; white-space: normal; }
 body.other-view #monthBtnGroup, body.other-view #strategyFilter, body.other-view #resetFiltersBtn, body.other-view #gapBtn, body.other-view #openAddModalBtn { display: none; }
@@ -495,6 +496,8 @@ html[data-theme] .ip .trades-table th { text-align: center; } html[data-theme] .
 .ip-tabs:has([data-tab=wa]) { grid-auto-columns: auto; } @media (max-width: 700px) { .ip-tabs:has([data-tab=wa]) { grid-auto-flow: row; grid-template-columns: repeat(4, auto); } .ip-tabs [data-tab=wa] { grid-column: 1 / -1; } .ip-tabs [data-tab=wa][aria-selected=false] { border: 1px solid var(--edge); } }
 #botLog .wa-form textarea { min-height: 58px; height: 58px; }
 #botLog .wa-tell { width: 100%; } #botLog .wa-tell textarea { height: 84px; font-size: 16px; } .tell-body { display: flex; flex-direction: column; gap: 8px; } .tell-body:empty { display: none; }
+#invHello { margin-bottom: 14px; } #invHello[hidden], #adminContacts[hidden] { display: none; } #invHello h3, #adminContacts h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; } #invHello .ip-note { margin: 0 0 12px; }
+#adminContacts { background: var(--soft); border: 1px solid var(--edge); border-radius: 12px; padding: 14px; margin-bottom: 14px; } #adminContacts .ip-note { margin: 0; overflow-wrap: anywhere; } #adminContacts .ip-btns { margin: 10px 0; }
 .tell-list > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--edge); font-size: 14px; } .tell-list span { min-width: 0; overflow-wrap: anywhere; } .tell-list .done span { color: var(--mute); }
 .tell-list button, .tell-group { flex-shrink: 0; min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1.5px solid var(--fieldEdge); font-weight: 600; font-size: 13.5px; } .tell-no { font-size: 13.5px; color: var(--mute); overflow-wrap: anywhere; }
 html[data-theme="light"] #dateBand > *, html[data-theme="light"] nav[aria-label="App Views"] { border-color: var(--edge); }
@@ -549,7 +552,7 @@ body { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 
 html.lenis { scroll-behavior: auto !important; }
 </style>
 <style id="rainStyle">
-/* ===== falling LED rain behind the page; its colour follows Nifty ===== */
+/* ===== falling LED rain behind the page; each share is coloured by its own price ===== */
 html[data-theme] body { background: transparent; }
 #rainCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }
 html[data-theme] body.rain-on .max-w-7xl > .bg-white, html[data-theme] body.rain-on .max-w-7xl > section > .bg-white, html[data-theme] body.rain-on .max-w-7xl > section > .rounded-2xl, html[data-theme] body.rain-on .max-w-7xl > .stack-split > .bg-white, html[data-theme] body.rain-on .ip-card { background-color: color-mix(in srgb, var(--card) 93%, transparent) !important; }
@@ -706,6 +709,7 @@ html[data-theme="light"] #dayArrow { color: #c77700; }
       <button type="submit" id="invAuthSubmitBtn" class="ip-btn go" style="width:100%">Sign up</button>
     </form>
   </div>
+  <div id="invHello" class="ip-card" hidden=""></div>
   <div id="investorDash" class="ip hidden"></div>
 </section>
 
@@ -716,6 +720,7 @@ html[data-theme="light"] #dayArrow { color: #c77700; }
       <div><h2>All investors</h2><p id="adminInvSummary" class="ip-note"></p></div>
       <button type="button" id="refreshInvestorsBtn" class="ip-btn">Refresh</button>
     </div>
+    <div id="adminContacts" hidden=""></div>
     <div class="ip-scroll"><table>
       <thead><tr><th>Name</th><th>Contact</th><th>Joined</th><th>Funds added</th><th class="r">Invested</th><th class="r">In market</th><th class="r">Cash</th><th class="r">Profit / loss</th><th class="r">So far</th><th class="r">Per year</th><th></th></tr></thead>
       <tbody id="adminInvestorsTbody"></tbody>
@@ -1033,7 +1038,7 @@ html[data-theme="light"] #dayArrow { color: #c77700; }
     </div>
   </div>
 
-  <p id="appVersion">Version 29 Dec 2026, 11:58</p>
+  <p id="appVersion">Version 29 Dec 2026, 14:41</p>
   <!-- Helper -->
   <button type="button" id="botBtn" aria-expanded="false" aria-controls="botPane" aria-label="Ask a question about this app" class="falling" style="transform: translate(179px, 305.8px);"><span id="botHi" aria-hidden="true">Ask me</span><span class="jump" style="--lean: -7.94deg; --body: -2.04deg; transform: rotate(14.38deg);"><svg class="chute" viewBox="0 0 140 110" aria-hidden="true"><g fill="none" stroke="#7d8ba0" stroke-width="1.500"><path d="M7 51L56 108M38 51L62 108M70 51v48M102 51L78 108M133 51L84 108"></path></g><g stroke="#0b2a5c" stroke-width="1.500" stroke-linejoin="round"><path d="M6 52C6 20 36 2 70 2 50 12 38 30 38 52 22 43 22 43 6 52z" fill="#0065ff"></path><path d="M38 52C38 30 50 12 70 2v50C54 43 54 43 38 52z" fill="#fff"></path><path d="M102 52C102 30 90 12 70 2v50C86 43 86 43 102 52z" fill="#00d9b4"></path><path d="M134 52C134 20 104 2 70 2 90 12 102 30 102 52 118 43 118 43 134 52z" fill="#0065ff"></path></g></svg><canvas class="robot" id="robotWalk" width="200" height="205" aria-hidden="true"></canvas></span></button>
   <div id="botPane" role="dialog" aria-label="Ask about this app" hidden="">
@@ -1092,13 +1097,24 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       }
     }
 
+    // Automatic LTP, shown to the admin only. It is kept apart from p.ltp, so it is never saved or published.
+    const AUTO_LTP = new Map();       // position id -> { ltp, at }
+    const HELD_LTP = new Set();       // positions where the admin typed a price: automatic stays off
+    const AUTO_LTP_MAX_AGE = 120000;  // older than 2 minutes: go back to the typed price
+    function autoLtpOf(p) {
+      if (document.body.dataset.admin !== "1" || !p || HELD_LTP.has(String(p.id))) return null;
+      const hit = AUTO_LTP.get(String(p.id));
+      return hit && Date.now() - hit.at < AUTO_LTP_MAX_AGE ? hit.ltp : null;
+    }
+    function ltpOf(p) { const a = autoLtpOf(p); return a === null ? Number(p.ltp || 0) : a; }
+
     function calcOpenPnl(p) {
-      if (p.source === "kite" && p.pnl !== undefined && Number.isFinite(Number(p.pnl))) {
+      if (autoLtpOf(p) === null && p.source === "kite" && p.pnl !== undefined && Number.isFinite(Number(p.pnl))) {
         return Number(p.pnl);
       }
       const qty = Number(p.qty || 0);
       const entry = Number(p.entryPrice || 0);
-      const ltp = Number(p.ltp || 0);
+      const ltp = ltpOf(p);
       return p.side === "BUY" ? (ltp - entry) * qty : (entry - ltp) * qty;
     }
     const FULL_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -2244,7 +2260,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
         if (mEl) mEl.classList.add("hidden");
         const tEl = clonedDoc.querySelector("#toast");
         if (tEl) tEl.classList.add("hidden");
-        ["#investorDash", "#adminInvestorsTbody", "#adminInvestorDetail", "#adminInvSummary", "#botLog", "#botBank", "#botSug"].forEach(q => { const e = clonedDoc.querySelector(q); if (e) e.innerHTML = ""; });
+        ["#investorDash", "#invHello", "#adminContacts", "#adminInvestorsTbody", "#adminInvestorDetail", "#adminInvSummary", "#botLog", "#botBank", "#botSug"].forEach(q => { const e = clonedDoc.querySelector(q); if (e) e.innerHTML = ""; });
         // Clear dynamically built containers so fresh init renders cleanly
         const cWrap = clonedDoc.querySelector("#calendarMultiWrap");
         if (cWrap) cWrap.innerHTML = "";
@@ -2390,7 +2406,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
             <td class="py-2 px-2 text-right tabular-nums text-xs text-slate-700">${fmtNum(p.qty)}</td>
             <td class="py-2 px-2 text-right tabular-nums text-xs text-slate-700">${Number(p.entryPrice).toFixed(2)}</td>
             <td class="py-2 px-2 text-right">
-              <input type="number" step="0.05" min="0" data-ltp-id="${escapeHtml(p.id)}" value="${Number(p.ltp)}" class="w-24 px-2 py-1 text-right rounded-lg border border-slate-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="number" step="0.05" min="0" data-ltp-id="${escapeHtml(p.id)}" value="${ltpOf(p)}" class="w-24 px-2 py-1 text-right rounded-lg border border-slate-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <div class="ltp-note" data-ltp-note="${escapeHtml(p.id)}"></div>
             </td>
             <td class="py-2 px-2 text-right tabular-nums text-xs text-slate-600">${marginLakhs}</td>
             <td class="py-2 px-2 text-right tabular-nums text-sm font-extrabold ${pnlCls}" data-pnl-id="${escapeHtml(p.id)}">${fmtSigned(pnl)}</td>
@@ -2427,6 +2444,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
           if (!pos) return;
           const val = parseFloat(inp.value);
           pos.ltp = Number.isFinite(val) ? val : 0;
+          HELD_LTP.add(String(id));   // a typed price always wins
+          showLtpNotes();
           delete pos.pnl;
           pos.source = "manual";
           saveOpenPositions();
@@ -2440,17 +2459,24 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
         });
       });
 
+      showLtpNotes();
+
       container.querySelectorAll("button[data-close-id]").forEach(btn => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-close-id");
           const idx = OPEN_POSITIONS.findIndex(x => String(x.id) === String(id));
           if (idx === -1) return;
           const pos = OPEN_POSITIONS[idx];
+          const typedBefore = pos.ltp, wasHeld = HELD_LTP.has(String(id));
+          // the exit price is exactly what the box shows, fixed before the question opens
+          const boxVal = parseFloat(container.querySelector(`input[data-ltp-id="${CSS.escape(id)}"]`)?.value);
+          if (Number.isFinite(boxVal) && boxVal !== Number(pos.ltp)) { pos.ltp = boxVal; delete pos.pnl; pos.source = "manual"; }
+          HELD_LTP.add(String(id));
           const realized = Math.round(calcOpenPnl(pos));
           const todayIso = localToday();
-          if (!confirm(`Square off ${pos.name} at ${Number(pos.ltp).toFixed(2)}?\nProfit / loss: ${fmtSigned(realized)}`)) return;
+          if (!confirm(`Square off ${pos.name} at ${Number(pos.ltp).toFixed(2)}?\nProfit / loss: ${fmtSigned(realized)}`)) { if (!wasHeld) HELD_LTP.delete(String(id)); pos.ltp = typedBefore; renderLivePositions(); return; }
           const maxId = TRADES.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0);
-          TRADES.unshift({
+          const closed = {
             id: maxId + 1,
             entry: pos.entryDate || todayIso,
             exit: todayIso,
@@ -2460,12 +2486,14 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
             ...(pos.openedAt ? { openedAt: pos.openedAt } : {}), closedAt: Date.now(),
             name: pos.name, side: pos.side, expiry: pos.expiry || "", lots: pos.lots || null, qty: pos.qty,
             entryPrice: Number(pos.entryPrice), exitPrice: Number(pos.ltp),
-          });
+          };
+          TRADES.unshift(closed);
           OPEN_POSITIONS.splice(idx, 1);
           saveTrades();
           saveOpenPositions();
           render();
           showToast(`Closed ${pos.name} at ${fmtSigned(realized)}`);
+          document.dispatchEvent(new CustomEvent("trade:closed", { detail: closed }));   // the robot offers to tell the investors
         });
       });
 
@@ -2849,7 +2877,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
           if (mEl) mEl.classList.add("hidden");
           const tEl = clonedDoc.querySelector("#toast");
           if (tEl) tEl.classList.add("hidden");
-        ["#investorDash", "#adminInvestorsTbody", "#adminInvestorDetail", "#adminInvSummary", "#botLog", "#botBank", "#botSug"].forEach(q => { const e = clonedDoc.querySelector(q); if (e) e.innerHTML = ""; });
+        ["#investorDash", "#invHello", "#adminContacts", "#adminInvestorsTbody", "#adminInvestorDetail", "#adminInvSummary", "#botLog", "#botBank", "#botSug"].forEach(q => { const e = clonedDoc.querySelector(q); if (e) e.innerHTML = ""; });
           const cWrap = clonedDoc.querySelector("#calendarMultiWrap");
           if (cWrap) cWrap.innerHTML = "";
           const tb = clonedDoc.querySelector("#tradesTableBody");
@@ -2876,9 +2904,79 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       });
     }
 
+    // --- Automatic LTP for the admin: every 30 seconds in market hours, from the server's /ltp ---
+    let autoLtpProblem = "", autoLtpBusy = false, autoLtpOnce = false;
+    // "Nifty 25500" + "Sell CE" + expiry -> NIFTY:2026-12-29:25500:CE. A straddle is its call plus its put.
+    function legsOf(p) {
+      const text = `${p.name || ""} ${p.strategy || ""}`.toUpperCase();
+      if (/BANK|FIN|MIDCP|MIDCAP|NEXT|SENSEX/.test(text) || !/NIFTY/.test(text) || !/^\d{4}-\d\d-\d\d$/.test(p.expiry || "")) return null;
+      const strikes = [...new Set(String(p.name || "").match(/\b\d{5}\b/g) || [])];
+      if (strikes.length !== 1) return null;
+      const straddle = /STRADDLE/.test(text);
+      const inName = String(p.name || "").toUpperCase().match(/(?:\b|\d)(CE|PE)\b/g) || [];
+      const types = straddle ? ["CE", "PE"] : [...new Set((inName.length ? inName : text.match(/\b(CE|PE)\b/g) || []).map(x => x.slice(-2)))];
+      if (!straddle && types.length !== 1) return null;
+      return types.map(t => `NIFTY:${p.expiry}:${strikes[0]}:${t}`);
+    }
+    function showLtpNotes() {
+      document.querySelectorAll("[data-ltp-note]").forEach(el => {
+        const id = el.getAttribute("data-ltp-note"), p = OPEN_POSITIONS.find(x => String(x.id) === id);
+        el.textContent = "";
+        if (!p || !isAdmin) return;
+        const hit = AUTO_LTP.get(id);
+        if (HELD_LTP.has(id)) {
+          el.append("typed by you ");
+          const b = document.createElement("button");
+          b.type = "button"; b.textContent = "use auto";
+          b.addEventListener("click", () => { HELD_LTP.delete(id); renderLivePositions(); refreshAutoLtp(true); });
+          el.append(b);
+        } else if (autoLtpOf(p) !== null) el.textContent = "auto " + clockOf(hit.at);
+        else el.textContent = !legsOf(p) ? "type by hand" : autoLtpProblem || "";
+      });
+    }
+    async function refreshAutoLtp(force) {
+      if (!isAdmin || !sessionAdminPin || document.hidden || autoLtpBusy) return;
+      if (!force && autoLtpOnce && !isIstMarketHoursNow()) { paintAutoLtp(); return; }
+      const wanted = OPEN_POSITIONS.map(p => ({ id: String(p.id), legs: legsOf(p) })).filter(x => x.legs);
+      if (!wanted.length) return;
+      autoLtpBusy = true;
+      try {
+        const q = [...new Set(wanted.flatMap(x => x.legs))].join(",");
+        const res = await fetch(WORKER_BASE + "/ltp?c=" + encodeURIComponent(q), { headers: { "X-Admin-Pin": sessionAdminPin }, cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) autoLtpProblem = res.status === 404 ? "auto off: update the Worker" : "auto off: " + (data.error || "code " + res.status);
+        else {
+          autoLtpOnce = true; autoLtpProblem = "";
+          for (const x of wanted) {
+            const ps = x.legs.map(l => Number(data.prices[l]));
+            if (ps.every(n => n > 0)) AUTO_LTP.set(x.id, { ltp: Math.round(ps.reduce((a, b) => a + b, 0) * 100) / 100, at: Date.now() });
+            else autoLtpProblem = "no price found";
+          }
+        }
+      } catch (_) { autoLtpProblem = "auto off: no connection"; }
+      autoLtpBusy = false;
+      paintAutoLtp();
+    }
+    // change only the numbers, never the box the admin is typing in
+    function paintAutoLtp() {
+      OPEN_POSITIONS.forEach(p => {
+        const id = CSS.escape(String(p.id)), box = document.querySelector(`input[data-ltp-id="${id}"]`), cell = document.querySelector(`[data-pnl-id="${id}"]`);
+        if (!box || box === document.activeElement || HELD_LTP.has(String(p.id))) return;
+        box.value = ltpOf(p);
+        const pnl = calcOpenPnl(p);
+        if (cell) { cell.textContent = fmtSigned(pnl); cell.className = "py-2 px-2 text-right tabular-nums text-sm font-extrabold " + (pnl > 0 ? "text-emerald-700" : pnl < 0 ? "text-rose-700" : "text-slate-700"); }
+      });
+      updateLiveTotalsOnly(); showLtpNotes();
+    }
+    setInterval(refreshAutoLtp, 30000);
+    document.addEventListener("visibilitychange", () => refreshAutoLtp());
+    document.addEventListener("role:change", () => { if (!isAdmin) { AUTO_LTP.clear(); HELD_LTP.clear(); } renderLivePositions(); refreshAutoLtp(true); });
+    document.addEventListener("trade:added", () => refreshAutoLtp(true));
+
     applyRoleUI();
 
     render();
+    refreshAutoLtp(true);
     // --- Load closed trades and live positions, then keep viewers up to date ---
     loadFromCloud();
     setInterval(() => { if (!document.hidden && !isAdmin) loadFromCloud(); }, 60000);
@@ -3780,7 +3878,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   $("navInvestorBtn").addEventListener("click", () => setView("inv"));
   $("navAllInvestorsBtn").addEventListener("click", () => setView("all"));
   $("refreshInvestorsBtn").addEventListener("click", loadInvestors);
-  document.addEventListener("role:change", () => { if (!isAdmin) { investors = []; forgetChat(); $("adminInvestorsTbody").innerHTML = ""; $("adminInvestorDetail").innerHTML = ""; } setView(view); });
+  document.addEventListener("role:change", () => { if (!isAdmin) { investors = []; forgetChat(); drawContacts(); $("adminInvestorsTbody").innerHTML = ""; $("adminInvestorDetail").innerHTML = ""; } setView(view); });
   document.addEventListener("dashboard:render", refresh);
   function refresh() {
     staleBank();        // trades or prices changed: renew the question bank
@@ -3836,8 +3934,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     tab = null; $("investorDash").dataset.day = "";
     if (r.profile) { keep(r.profile); showDash(); } else checkSession();
   });
-  function showGate() { profile = null; $("investorDash").classList.add("hidden"); $("investorDash").innerHTML = ""; $("investorAuthGate").classList.remove("hidden"); setMode(get("sensibull_inv_last_login") ? "login" : "register"); }
-  function showDash() { $("investorAuthGate").classList.add("hidden"); $("investorDash").classList.remove("hidden"); drawDash($("investorDash"), profile, false); }
+  function showGate() { profile = null; drawHello(); $("investorDash").classList.add("hidden"); $("investorDash").innerHTML = ""; $("investorAuthGate").classList.remove("hidden"); setMode(get("sensibull_inv_last_login") ? "login" : "register"); }
+  function showDash() { $("investorAuthGate").classList.add("hidden"); $("investorDash").classList.remove("hidden"); drawHello(); drawDash($("investorDash"), profile, false); }
   function logout() { put(TOK_KEY); put(CACHE_KEY); forgetChat(); showGate(); }
   async function checkSession() {
     if (!get(TOK_KEY)) return showGate();
@@ -4060,8 +4158,42 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const box = $("adminInvestorDetail"); if (box.dataset.id === p.username) { delete box.dataset.id; box.innerHTML = ""; }
     drawInvestors(); showToast(`Deleted ${p.name || p.username}`);
   }
+  // ---------- new investors: their contact details for the admin's phone and WhatsApp ----------
+  // The contact name is the name in this list with (Investor) behind it, so a search for Investor finds them all.
+  const SAVED_KEY = "sensibull_inv_saved_v1", HELLO_KEY = "sensibull_inv_hello_v1";     // login names only, never phone numbers
+  const listOf = k => { try { const l = JSON.parse(get(k)); return Array.isArray(l) ? l : []; } catch (_) { return []; } };
+  function contactName(p) { const n = String(p.name || p.username).trim(), same = investors.filter(x => String(x.name || x.username).trim().toLowerCase() === n.toLowerCase()).length > 1; return `${n}${same ? ` ${p.username}` : ""} (Investor)`; }
+  function saveContacts(list) {
+    const v = x => String(x).replace(/[\\;,]/g, "\\$&").replace(/[\r\n]+/g, " ");
+    const text = list.map(p => ["BEGIN:VCARD", "VERSION:3.0", `N:;${v(contactName(p))};;;`, `FN:${v(contactName(p))}`, `TEL;TYPE=CELL:+${waNumber(p.phone)}`, ...(p.email ? [`EMAIL:${v(p.email)}`] : []), `NOTE:${v(`${CHANNEL_NAME}, login name ${p.username}`)}`, "END:VCARD"].join("\r\n")).join("\r\n") + "\r\n";
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "text/vcard;charset=utf-8" }));
+    a.href = url; a.download = list.length === 1 ? "investor-contact.vcf" : "investor-contacts.vcf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    put(SAVED_KEY, JSON.stringify([...new Set([...listOf(SAVED_KEY), ...list.map(idOf)])])); drawContacts();
+    showToast("Open the downloaded file to add the contacts");
+  }
+  function drawContacts() {
+    const box = $("adminContacts"); box.innerHTML = ""; box.hidden = !isAdmin || !investors.length; if (box.hidden) return;
+    const saved = new Set(listOf(SAVED_KEY)), can = investors.filter(p => waNumber(p.phone)), fresh = can.filter(p => !saved.has(idOf(p))), names = l => l.slice(0, 12).map(p => p.name || p.username).join(", ") + (l.length > 12 ? ` and ${l.length - 12} more` : "");
+    const line = (tag, t) => { const e = document.createElement(tag); e.textContent = t; if (tag === "p") e.className = "ip-note"; box.appendChild(e); }, btns = document.createElement("div"); btns.className = "ip-btns";
+    const button = (t, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "ip-btn small " + cls; b.textContent = t; b.addEventListener("click", fn); btns.appendChild(b); };
+    line("h3", fresh.length ? `${plural(fresh.length, "new contact")} to save` : "Investor contacts");
+    line("p", fresh.length ? names(fresh) : can.length ? "You have downloaded every investor's contact on this device." : "No investor has given a usable phone number yet.");
+    if (fresh.length) { button(fresh.length === 1 ? "Save contact" : "Save contacts", "go", () => saveContacts(fresh));
+      button("Send to my WhatsApp", "line", () => window.open(`https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent("New investors\n\n" + fresh.slice(0, 25).map(p => `${contactName(p)}\n+${waNumber(p.phone)}`).join("\n\n") + (fresh.length > 25 ? `\n\nand ${fresh.length - 25} more in All investors` : ""))}`, "_blank", "noopener")); }
+    if (can.length > fresh.length) button("Save all again", "line", () => saveContacts(can));
+    if (btns.children.length) box.appendChild(btns);
+    const none = investors.filter(p => !waNumber(p.phone)); if (none.length) line("p", `No usable phone number: ${names(none)}.`);
+  }
+  // the investor's own side: one message to the team, so their name and number arrive in the team's WhatsApp
+  function drawHello() {
+    const box = $("invHello"), p = profile; box.hidden = !p || listOf(HELLO_KEY).includes(p.username); box.innerHTML = ""; if (box.hidden) return;
+    const done = () => { put(HELLO_KEY, JSON.stringify([...new Set([...listOf(HELLO_KEY), p.username])])); box.hidden = true; };
+    box.innerHTML = `<h3>Get trade messages on WhatsApp</h3><p class="ip-note">Send this message to our team. They will see your name and WhatsApp number, and can then message you when a virtual trade is opened or closed. This is optional.</p><div class="ip-btns"><a class="wa-btn" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a><button type="button" class="ip-btn line">Not now</button></div>`;
+    box.querySelector("a").href = `https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent(`Hello, I am ${p.name || p.username} (login name ${p.username}). I have opened my portfolio in ${CHANNEL_NAME}. Please save my number and send me trade messages on WhatsApp.`)}`;
+    box.querySelector("a").addEventListener("click", () => setTimeout(done, 500)); box.querySelector("button").addEventListener("click", done);
+  }
   function drawInvestors() {
-    staleBank();
+    staleBank(); drawContacts();
     if (!isAdmin || !investors.length) { if (isAdmin && sessionAdminPin) { $("adminInvestorsTbody").innerHTML = `<tr><td colspan="11" class="ip-empty">Nobody has signed up yet.</td></tr>`; $("adminInvSummary").textContent = ""; } return; }
     const all = investors.map(p => ({ p, a: account(p) })), sum = k => all.reduce((s, x) => s + x.a[k], 0);
     $("adminInvSummary").textContent = `${plural(all.length, "investor")}. ${rs(sum("current"))} invested, ${srs(sum("net"))} profit or loss.`;
@@ -4259,7 +4391,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const by = [...groupByDate(all).values()].sort((x, y) => y.pnl - x.pnl), sorted = [...all].sort((x, y) => y.pnl - x.pnl);
     if (/live|open (position|trade)|ongoing|running|chal rah|current (position|trade)|abhi kaun/.test(q) && !/plus live|and live|realis|realiz|with live/.test(q)) {
       if (!live.length) return "There is no live trade right now.";
-      return `${plural(live.length, "live trade")} right now:\n` + few(live, t => { const m = a && a.mine.find(x => x.t === t); return `${sideOf(t)} ${label(t)}, entry ${price(t.entryPrice)}, now ${price(t.ltp)}: ${srs(calcOpenPnl(t))}${m ? `. Your share ${srs(m.pnl)}` : ""}`; });
+      return `${plural(live.length, "live trade")} right now:\n` + few(live, t => { const m = a && a.mine.find(x => x.t === t); return `${sideOf(t)} ${label(t)}, entry ${price(t.entryPrice)}, now ${price(ltpOf(t))}: ${srs(calcOpenPnl(t))}${m ? `. Your share ${srs(m.pnl)}` : ""}`; });
     }
     if (!all.length && !a) return "No trades are recorded yet.";
     if (all.length) {
@@ -4305,11 +4437,12 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     ["About the app", ["Is Lalit SEBI registered?", "Is Lalit a registered advisor?", "What is Lalit's experience?"], () => UNABLE],
     ["About the app", ["How do I contact Lalit?", "What is Lalit's phone number?", "What is Lalit's email?"], () => "Write to our team on WhatsApp at +62 811 1980 810. Type your message in the box below, or press Contact us via WhatsApp in your portfolio. His YouTube channel is @LalitSharma-gx4vs."],
     ["About the app", ["How do I send a WhatsApp message?", "How do I message your team?", "What is the WhatsApp number?", "Can I talk to a person?", "How do I get support?", "Contact Lalit", "Talk to Lalit", "Customer care", "WhatsApp", "I need help from your team"], () => "Write to our team on WhatsApp at +62 811 1980 810. Type your message in the box below, or log in and press Contact us via WhatsApp. WhatsApp opens with the message filled in. Press send there."],
+    ["Your account", ["How do I get trade messages on WhatsApp?", "Will I get a WhatsApp message for a new trade?"], () => "Give your phone number when you sign up, or log in and send our team a message with Contact us via WhatsApp. The team sends trade messages by hand, so please do not depend on them. The Live Positions box always shows what is published."],
     ["About the app", ["Where will I get the reply to my WhatsApp message?", "Will the team reply in this chat?"], () => "The reply comes in your own WhatsApp, not in this chat."],
     ["About the app", ["What is the YouTube channel?", "Where can I watch the videos?", "How do I open the YouTube channel?"], "youtube channel"],
     ["About the app", ["What is today's date?", "What time is it?", "What is the date and time now?"], () => `It is ${$("todayDate").textContent}, Indian time.`],
     ["About the app", ["Which version is this?", "When was this app last updated?", "What is the version number?"], () => `${$("appVersion") ? $("appVersion").textContent : "The version is not shown"} (Indian time). That is the app itself. The trades update separately, as soon as Lalit publishes them.`],
-    ["About the app", ["Is Nifty up or down today?", "What is the Nifty price?", "Is Nifty green or red?", "Is the market up or down?", "Why is the background green?", "Why is the background red?", "Why is the background blue?", "What is the falling rain in the background?", "What are the falling letters in the background?"], () => niftyLine()],
+    ["About the app", ["Is Nifty up or down today?", "What is the Nifty price?", "Is Nifty green or red?", "Is the market up or down?", "Why is the background green?", "Why is the background red?", "Why is the background blue?", "Why are some falling shares green and some red?", "What is the falling rain in the background?", "What are the falling letters in the background?"], () => niftyLine()],
     ["Using the page", ["Which trades made this bar in the chart?", "How do I see the trade number of a bar?"], () => "On a computer, move the cursor over a day in the margin and profit chart. The numbers of that day's trades flash slowly in the table on the left, and an arrow points to them. On a phone, tap the bar to see only that day's trades."],
     ["Using the page", ["How do I stop the rain?", "How do I stop the moving background?"], () => "Press Stop rain at the top of the page. Press Start rain to bring it back. Your phone remembers the choice."],
     ["About the app", ["Can you give live market prices?", "What is the Bank Nifty price?", "What is the Sensex price?", "What is the share price of a company?"], () => "I don't have live market prices. The LTP shown on live trades is typed in by Lalit."],
@@ -4386,11 +4519,12 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     // admin
     ["For the admin", ["How do I log in as admin?", "Where do I enter the PIN?", "How do I open the All investors page?"], () => "Press Admin login at the top and enter the PIN set on the Cloudflare server. The All investors tab then appears."],
     ["For the admin", ["How do I add a new trade?", "How do I add a position?", "How do I enter a live trade?"], "how do i add a position"],
-    ["For the admin", ["How do I tell investors about a new trade?", "How do I send a trade to all investors on WhatsApp?", "Does the app send WhatsApp messages by itself?"], () => "Admin only: when you save a new position, I open with a message ready. Press Send for each investor, and WhatsApp opens with the message filled in. Press send there. Nothing goes out by itself. To do it later, press WhatsApp to investors below this chat. It uses the newest live trade."],
+    ["For the admin", ["How do I tell investors about a new trade?", "How do I tell investors that a trade is closed?", "How do I send a trade to all investors on WhatsApp?", "Does the app send WhatsApp messages by itself?"], () => "Admin only: when you save a new position or close one, I open with a message ready. Press Send for each investor, and WhatsApp opens with the message filled in. Press send there. Nothing goes out by itself. To do it later, press WhatsApp to investors below this chat. It uses the trade you added or closed last. A closing message shows the profit or loss of the whole trade, not each investor's share."],
     ["For the admin", ["How do I close a trade?", "How do I square off a position?"], "how do i square off"],
-    ["For the admin", ["How do I update the live price?", "How do I change the LTP?"], () => "Admin only: type the new price in the Live LTP box of that position. Investors see the new value within about a minute."],
+    ["For the admin", ["How do I update the live price?", "How do I change the LTP?"], () => "Admin only: with the PIN entered, the Live LTP of a Nifty option updates by itself every 30 seconds in market hours, on your screen only. Type a price in the box to use your own: investors see typed prices within about a minute. Press use auto to go back."],
     ["For the admin", ["Why can investors not see my new trade?", "What does the orange button mean?", "What does the orange bar mean?", "What does publish mean?"], () => "A solid orange button at the top means the change is saved on your device only. Enter your PIN or press Publish now, and investors will see it within about a minute."],
     ["For the admin", ["Are trades from Update Trades copied to investors?", "What does Update Trades do?", "How do I add old closed trades?"], () => "Update Trades adds trades that are already closed. They show in Lalit's record but are not copied to investors. Use Add Position for trades that investors should get."],
+    ["For the admin", ["How do I save investor contacts?", "How do I get the phone number of a new investor?", "How do I label investors in WhatsApp?"], () => "Admin only: open All investors. New contacts are shown at the top. Press Save contacts and open the downloaded file to add them to your phone. Each name ends with (Investor), so you can search for Investor in WhatsApp. Labels are added by hand, in the WhatsApp Business app."],
     ["For the admin", ["How do I delete an investor?", "How do I remove a portfolio?"], "how do i delete an investor"],
     ["For the admin", ["How do I back up the trades?", "How do I export the data?", "How do I restore the trades?"], () => "Admin only: open Update Trades, then Backup / Reset. Export JSON Backup saves a copy and Import JSON brings it back. Importing replaces all present trades, for investors too."],
     ["For the admin", ["How do I change the admin PIN?", "I forgot the admin PIN"], () => "Change TRADES_PIN in Cloudflare, under Workers, kitelive, Settings, Variables and Secrets. Use 8 or more digits."],
@@ -4444,7 +4578,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     add(V, ["What are the live trades?", "Is any trade open now?", "What is Lalit holding now?", "How many trades are live?"], "live trades");
     add(V, ["What is the live profit or loss?", "What is the total with live trades?", "What is realized plus live?"], () => { const n = live.reduce((s, t) => s + calcOpenPnl(t), 0), c = all.reduce((s, t) => s + t.pnl, 0); return `${plural(live.length, "live trade")}: ${srs(n)} at the present LTP. Closed trades: ${srs(c)}. Together: ${srs(n + c)}.`; });
     add(V, ["How much margin is in use now?", "What is the open margin?"], () => live.length ? `${rs(live.reduce((s, t) => s + (+t.margin || 0), 0))} of margin is in ${plural(live.length, "live trade")}.` : "No margin is in use, because no trade is live right now.");
-    live.forEach(t => { const N = t.name || t.strategy; add(V, [`What is the profit or loss of ${N}?`, `When was ${N} opened?`, `What is the entry price of ${N}?`, `What is the margin of ${N}?`, `When does ${N} expire?`], () => `${N} (${t.strategy}, ${sideOf(t)}): opened ${day(t.entryDate)}${t.openedAt ? " at " + clockOf(t.openedAt) : ""}, entry ${price(t.entryPrice)}, LTP ${price(t.ltp)}, quantity ${t.qty || "-"}, margin ${rs(+t.margin || 0)}, expiry ${day(t.expiry)}. Now ${srs(calcOpenPnl(t))}.${mineIn(a, t)}`); });
+    live.forEach(t => { const N = t.name || t.strategy; add(V, [`What is the profit or loss of ${N}?`, `When was ${N} opened?`, `What is the entry price of ${N}?`, `What is the margin of ${N}?`, `When does ${N} expire?`], () => `${N} (${t.strategy}, ${sideOf(t)}): opened ${day(t.entryDate)}${t.openedAt ? " at " + clockOf(t.openedAt) : ""}, entry ${price(t.entryPrice)}, LTP ${price(ltpOf(t))}, quantity ${t.qty || "-"}, margin ${rs(+t.margin || 0)}, expiry ${day(t.expiry)}. Now ${srs(calcOpenPnl(t))}.${mineIn(a, t)}`); });
 
     // the person who is logged in
     const Y = "My portfolio", me = f => () => { const x = profile && account(profile); return !x ? "Please log in under Investors portfolio first, then I can tell you." : !x.invested && !x.deps.length ? "You have not added any virtual funds yet. Open Investors portfolio, then Money." : f(x); };
@@ -4547,7 +4681,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   // the reply box under that message
   function teamBox(start) { log.querySelectorAll(".wa-form").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "wa-form"; log.appendChild(d); whatsappForm(d, start); log.scrollTop = log.scrollHeight; }
   function chips() { $("botChips").querySelectorAll("button:not(#botAll)").forEach(b => b.remove()); (profile ? ["My profit", "My cash", "First trade", "Live trades"] : ["First trade", "Total profit", "Loss trades list", "Days since first trade"]).forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => ask(t)); $("botChips").appendChild(b); });
-    if (isAdmin && OPEN_POSITIONS.length) { const b = document.createElement("button"); b.type = "button"; b.textContent = "WhatsApp to investors"; b.addEventListener("click", () => offerTell(OPEN_POSITIONS[0], false)); $("botChips").appendChild(b); } }
+    if (isAdmin && lastEvent()) { const b = document.createElement("button"); b.type = "button"; b.textContent = "WhatsApp to investors"; b.addEventListener("click", () => offerTell(lastEvent(), false)); $("botChips").appendChild(b); } }
   async function toggleBot(on) {
     pane.hidden = !on; bot.setAttribute("aria-expanded", String(on)); bot.classList.toggle("open", on);
     if (!on) { hush(); if (act !== "fall") { if (box && !onScreen(ground() + bot.offsetHeight)) box = null; stand(); } return bot.focus({ preventScroll: true }); }
@@ -4556,12 +4690,15 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     if (isAdmin && sessionAdminPin) { const r = await api("/investors", null, { "X-Admin-Pin": sessionAdminPin }); if (r.ok) { investors = (r.investors || []).filter(p => !removed.has(idOf(p))); bank = null; } }
     getBank(); chips(); if (matchMedia("(pointer: fine)").matches) $("botInput").focus();
   }
-  // ---------- admin: after a new trade, the robot offers a WhatsApp message to every investor ----------
+  // ---------- admin: after a trade is added or closed, the robot offers a WhatsApp message to every investor ----------
   // Nothing goes out by itself: each button opens WhatsApp with the message filled in, and the admin presses send there.
   const TOLD_KEY = "sensibull_wa_told_v1";      // trade id -> login names already opened (no phone numbers are kept)
   let tell = null;                              // the trade on the card, and the message as edited
   function toldMap() { try { return JSON.parse(get(TOLD_KEY)) || {}; } catch (_) { return {}; } }
-  function markTold(id, u) { const m = toldMap(), live = new Set(OPEN_POSITIONS.map(t => String(t.id))); Object.keys(m).forEach(k => { if (!live.has(k)) delete m[k]; }); m[id] = [...new Set([...(m[id] || []), u])]; put(TOLD_KEY, JSON.stringify(m)); }
+const tellKey = t => t.closedAt ? "close_" + t.closedAt : String(t.id);
+  function markTold(id, u) { const m = toldMap(), was = m[id] || []; delete m[id]; m[id] = [...new Set([...was, u])]; Object.keys(m).slice(0, -20).forEach(k => { delete m[k]; }); put(TOLD_KEY, JSON.stringify(m)); }
+  // the latest thing that happened: a trade opened or a trade closed
+  function lastEvent() { const at = t => t.closedAt || t.openedAt || 0; return [...OPEN_POSITIONS, ...TRADES.filter(t => t.closedAt)].reduce((a, t) => !a || at(t) > at(a) ? t : a, null); }
   // digits with the country code, or "" when it is not certain. Ten digits means an Indian mobile.
   function waNumber(raw) {
     const text = String(raw || "").trim(); let d = text.replace(/\D/g, ""), code = text.startsWith("+");
@@ -4571,16 +4708,20 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     return !d.startsWith("91") && (code ? /^[1-9]\d{7,14}$/ : /^[1-9]\d{10,14}$/).test(d) ? d : "";      // 11 or more digits already carry a country code
   }
   // krish's format: NIFTY strike, expiry, @premium, date and time. No call/put and no buy/sell.
+  // On closing: the same, with entry and exit premium and the profit or loss of the whole trade (not one investor's share).
   function tradeMessage(t) {
     let n = String(t.name || "").replace(/\b(CE|PE|call|put|buy|sell|long|short)\b/gi, " ").replace(/(\d)(CE|PE)\b/gi, "$1 ")
       .replace(/\b\d{1,2}(st|nd|rd|th)?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b(\s+(20)?\d\d\b)?/gi, " ").replace(/\s+/g, " ").trim();
     if (!/[a-z]/i.test(n)) n = `NIFTY ${n}`.trim();
-    const at = t.openedAt ? `${day(istDay(t.openedAt))}, ${clockOf(t.openedAt).replace(/:\d\d(?= )/, "")}` : "";
-    return [n.replace(/\bnifty\b/gi, "NIFTY"), t.expiry ? `expiry ${day(t.expiry)}` : "", `@${price(t.entryPrice)}`, at].filter(Boolean).join(" ");
+    const stamp = ms => ms ? `${day(istDay(ms))}, ${clockOf(ms).replace(/:\d\d(?= )/, "")}` : "";
+    const head = [n.replace(/\bnifty\b/gi, "NIFTY"), t.expiry ? `expiry ${day(t.expiry)}` : ""];
+    if (!t.closedAt) return [...head, `@${price(t.entryPrice)}`, stamp(t.openedAt)].filter(Boolean).join(" ");
+    const r = Math.round(t.pnl), size = t.lots ? plural(Number(t.lots), "lot") : `quantity ${t.qty}`;
+    return [...head, "CLOSED", `entry @${price(t.entryPrice)}`, `exit @${price(t.exitPrice)}`, stamp(t.closedAt)].filter(Boolean).join(" ") + `\n${r > 0 ? `Total profit ${rs(r)}` : r < 0 ? `Total loss ${rs(-r)}` : "No profit or loss"} on ${size}`;
   }
   function drawTell() {
     const old = log.querySelector(".wa-tell"); if (!old || !tell) return;
-    const t = tell.t, said = new Set(toldMap()[t.id] || []), seen = new Set(), can = [], no = [];
+    const t = tell.t, said = new Set(toldMap()[tellKey(t)] || []), seen = new Set(), can = [], no = [];
     investors.forEach(p => { const n = waNumber(p.phone); if (!n) no.push(p); else if (!seen.has(n)) { seen.add(n); can.push({ p, n }); } });
     const left = can.filter(x => !said.has(x.p.username)), nm = p => p.name || p.username;
     old.innerHTML = `<div class="tell-body tell-top"></div><small role="status"></small><label>Message<textarea rows="3" maxlength="1500"></textarea></label><div class="tell-body tell-rest"></div>`;
@@ -4588,7 +4729,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     area.value = tell.text; area.addEventListener("input", () => { tell.text = area.value; note.textContent = ""; });
     const button = (text, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = text; b.addEventListener("click", fn); return b; };
     const open = n => { if (!area.value.trim()) { note.textContent = "Please type a message first."; area.focus(); return false; } window.open(`https://wa.me/${n}?text=${encodeURIComponent(area.value.trim())}`, "_blank", "noopener"); return true; };
-    const send = x => { if (!open(x.n)) return; markTold(t.id, x.p.username); drawTell(); const s = log.querySelector(".wa-tell small"); if (s) s.textContent = `WhatsApp is opening for ${nm(x.p)}. Press send there, then come back here.`; };
+    const send = x => { if (!open(x.n)) return; markTold(tellKey(t), x.p.username); drawTell(); const s = log.querySelector(".wa-tell small"); if (s) s.textContent = `WhatsApp is opening for ${nm(x.p)}. Press send there, then come back here.`; };
     if (!sessionAdminPin) { note.textContent = "Enter your PIN to see your investors and publish the trade."; first.appendChild(button("Enter PIN", "wa-btn", askPin)); return; }
     if (tell.loading) { note.textContent = "Loading your investors"; return; }
     if (tell.error) { note.textContent = tell.error; first.appendChild(button("Try again", "wa-btn", loadTell)); }
@@ -4614,12 +4755,12 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     tell = { t, text: tradeMessage(t) }; showBank(false); $("botSug").innerHTML = "";
     if (pane.hidden) toggleBot(true);
     log.querySelectorAll(".wa-form").forEach(e => e.remove());
-    const ask = isNew ? "New trade added. Do you want to tell your investors on WhatsApp?" : "Do you want to tell your investors about this trade on WhatsApp?";
+    const ask = isNew ? (t.closedAt ? "Trade closed." : "New trade added.") + " Do you want to tell your investors on WhatsApp?" : "Do you want to tell your investors about this trade on WhatsApp?";
     say(`${ask}\n${label(t)}`, "bot"); const top = log.lastElementChild;
     const d = document.createElement("div"); d.className = "wa-form wa-tell"; log.appendChild(d); drawTell(); log.scrollTop = Math.max(0, top.offsetTop - 8);
     if (isNew) speakUp(ask); loadTell();
   }
-  document.addEventListener("trade:added", e => offerTell(e.detail, true));
+  ["trade:added", "trade:closed"].forEach(k => document.addEventListener(k, e => offerTell(e.detail, true)));
   document.addEventListener("role:change", () => { if (!isAdmin) tell = null; else if (log.querySelector(".wa-tell")) loadTell(); });
   $("botForm").addEventListener("submit", e => { e.preventDefault(); showBank(false); ask($("botInput").value); $("botInput").value = ""; });
   $("botInput").addEventListener("input", suggest); $("botAll").addEventListener("click", () => showBank($("botBank").hidden));
@@ -5075,12 +5216,12 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
 (function () {
   "use strict";
   var $ = function (i) { return document.getElementById(i); }, cv = $("rainCanvas"), c = cv.getContext("2d"), pill = $("niftyPill"), btn = $("rainBtn");
-  var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789₹,.-&", CELL = 18, WIDE = 26, FRAME = 1000 / 30, calm = matchMedia("(prefers-reduced-motion: reduce)");
-  // green when Nifty is up, red when it is down, blue while the direction is not known
+  var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-&", CELL = 18, WIDE = 26, FRAME = 1000 / 30, calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // each share: green above its own previous close, red below it, blue when unchanged or not known
   var COLOR = { dark: { up: [24, 230, 120], down: [255, 58, 76], none: [70, 150, 255] }, light: { up: [0, 140, 75], down: [206, 24, 48], none: [40, 105, 200] } };
   // the 50 shares of the index since 30 September 2026; the server sends the current list and prices
-  var NAMES = "ADANIENT ADANIPORTS APOLLOHOSP ASIANPAINT AXISBANK BAJAJ-AUTO BAJFINANCE BAJAJFINSV BEL BHARTIARTL BSE CIPLA COALINDIA DRREDDY EICHERMOT ETERNAL GRASIM HCLTECH HDFCBANK HDFCLIFE HINDALCO HINDUNILVR ICICIBANK INDIGO INFY ITC JIOFIN JSWSTEEL KOTAKBANK LT M&M MARUTI MAXHEALTH NESTLEIND NTPC ONGC POWERGRID RELIANCE SBILIFE SHRIRAMFIN SBIN SUNPHARMA TCS TATACONSUM TMPV TATASTEEL TECHM TITAN TRENT ULTRACEMCO".split(" "), shares = NAMES.map(function (n) { return [n, 0]; });
-  var W = 0, H = 0, R = 1, drops = [], atlas = null, now = null, from = null, goal = null, fade = 1, raf = 0, last = 0, on = true, state = { dir: "none", at: 0 };
+  var NAMES = "ADANIENT ADANIPORTS APOLLOHOSP ASIANPAINT AXISBANK BAJAJ-AUTO BAJFINANCE BAJAJFINSV BEL BHARTIARTL BSE CIPLA COALINDIA DRREDDY EICHERMOT ETERNAL GRASIM HCLTECH HDFCBANK HDFCLIFE HINDALCO HINDUNILVR ICICIBANK INDIGO INFY ITC JIOFIN JSWSTEEL KOTAKBANK LT M&M MARUTI MAXHEALTH NESTLEIND NTPC ONGC POWERGRID RELIANCE SBILIFE SHRIRAMFIN SBIN SUNPHARMA TCS TATACONSUM TMPV TATASTEEL TECHM TITAN TRENT ULTRACEMCO".split(" "), shares = NAMES.map(function (n) { return [n, 0, null]; });
+  var W = 0, H = 0, R = 1, drops = [], atlas = null, raf = 0, last = 0, on = true, state = { dir: "none", at: 0 };
   try { on = localStorage.getItem("rain_on_v1") !== "0"; } catch (_) {}
   var theme = function () { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; };
 
@@ -5092,17 +5233,18 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
       x.shadowColor = col; x.shadowBlur = (r ? 9 : 4) * R; x.fillStyle = r && dark ? "#ffffff" : col;
       x.fillText(CHARS[i], s * (i + .5), s * (r + .5)); if (r) x.fillText(CHARS[i], s * (i + .5), s * (r + .5));
     }
-    atlas = { a: a, s: s }; now = rgb;
+    return { a: a, s: s };
   }
-  function rupees(p) { return p >= 100 ? Math.round(p).toLocaleString("en-IN") : p.toFixed(1); }
+  function paintAll() { var k = COLOR[theme()]; atlas = { up: paint(k.up), down: paint(k.down), none: paint(k.none) }; }
+  function plain(p) { return p >= 100 ? String(Math.round(p)) : p.toFixed(1); } // 1500, not ₹1,500
   // each column is an endless strip: share name, then its price, then a gap
   function strips() {
     drops.forEach(function (d, i) {
       d.s = []; var each = Math.max(4, Math.ceil(shares.length / drops.length));
       for (var j = 0; j < each; j++) {
-        var h = shares[(i * each + j) % shares.length];
-        h[0].split("").forEach(function (x) { d.s.push([CHARS.indexOf(x), 0]); }); d.s.push(null);
-        if (h[1]) ("₹" + rupees(h[1])).split("").forEach(function (x) { d.s.push([CHARS.indexOf(x), 1]); });
+        var h = shares[(i * each + j) % shares.length], k = h[2] > 0 ? "up" : h[2] < 0 ? "down" : "none";
+        h[0].split("").forEach(function (x) { d.s.push([CHARS.indexOf(x), 0, k]); }); d.s.push(null);
+        if (h[1]) plain(h[1]).split("").forEach(function (x) { d.s.push([CHARS.indexOf(x), 1, k]); });
         d.s.push(null, null, null, null);
       }
     });
@@ -5111,18 +5253,17 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
     var w = innerWidth, h = Math.max(innerHeight, cv.clientHeight); if (w === W && h <= H) return;
     W = w; H = h; R = Math.min(devicePixelRatio || 1, 2); cv.width = W * R; cv.height = H * R; drops = [];
     for (var i = 0; i < Math.max(1, Math.floor(W / WIDE)); i++) drops.push({ y: Math.random() * 1200, v: 6.55 + Math.random() * 13.57, g: .6 + Math.random() * .4 }); // v: pixels a second
-    strips(); if (now) paint(now);
+    strips(); paintAll();
   }
   function draw(sec) {
-    if (fade < 1) { fade = Math.min(1, fade + .06); paint(goal.map(function (v, i) { return from[i] + (v - from[i]) * fade; })); }
     c.clearRect(0, 0, cv.width, cv.height);
-    var strong = theme() === "dark" ? 1 : .72, s = atlas.s, step = W / drops.length, off = s / 2;
+    var strong = theme() === "dark" ? 1 : .72, s = atlas.none.s, step = W / drops.length, off = s / 2;
     drops.forEach(function (d, i) {
       d.y += d.v * sec; var n = d.s.length, first = Math.floor(d.y / CELL), slip = d.y - first * CELL, x = (i + .5) * step * R - off;
       for (var row = -1; row * CELL < H; row++) {
         var ch = d.s[((row - first) % n + n) % n]; if (!ch || ch[0] < 0) continue;
         c.globalAlpha = strong * d.g * (ch[1] ? 1 : .8);
-        c.drawImage(atlas.a, ch[0] * s, ch[1] ? s : 0, s, s, x, (row * CELL + slip + CELL / 2) * R - off, s, s);
+        c.drawImage(atlas[ch[2]].a, ch[0] * s, ch[1] ? s : 0, s, s, x, (row * CELL + slip + CELL / 2) * R - off, s, s);
       }
     });
     c.globalAlpha = 1;
@@ -5131,9 +5272,9 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
   function run() {
     cancelAnimationFrame(raf); raf = 0; document.body.classList.toggle("rain-on", on); cv.style.display = on ? "" : "none";
     btn.textContent = on ? "Stop rain" : "Start rain"; if (!on) return;
-    size(); if (calm.matches) { if (goal) paint(goal); fade = 1; draw(0); } else if (!document.hidden) raf = requestAnimationFrame(loop);
+    size(); if (calm.matches) draw(0); else if (!document.hidden) raf = requestAnimationFrame(loop);
   }
-  function recolour() { var g = COLOR[theme()][state.dir] || COLOR[theme()].none; if (goal && goal.join() === g.join()) return; from = now || g; goal = g; fade = now ? 0 : 1; if (!now) paint(g); if (on && calm.matches) run(); }
+  function recolour() { paintAll(); if (on && calm.matches) draw(0); } // after a change of theme
 
   // ---------- Nifty: asked from the app's own server once a minute in market hours ----------
   function clock(ms) { return new Date(ms + 19800000).toISOString().slice(11, 16); }
@@ -5144,11 +5285,14 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
     pill.textContent = known ? "Nifty " + (state.dir === "up" ? "▲ up" : "▼ down") : "Nifty not connected";
     pill.title = known ? "Compared with the previous close. Last update " + clock(state.at) + " Indian time." : "The server has no Nifty source yet.";
   }
+  function rainLine() {
+    var priced = shares.some(function (h) { return h[1]; }), known = shares.some(function (h) { return typeof h[2] === "number"; });
+    return "The falling letters are the Nifty 50 shares" + (priced ? " with their prices from Google" : "") + ". " + (known ? "Each share has its own colour: green when its price is above its previous close, red when it is below, and blue when it is unchanged or not known." : "They are blue because I can't see each share's own up or down right now.") + (priced ? " Prices can be up to 20 minutes late." : "");
+  }
   window.niftyLine = function () {
-    if (state.dir !== "up" && state.dir !== "down") return "I can't see Nifty's direction right now, so the background is blue. It turns green when Nifty is up and red when it is down.";
+    if (state.dir !== "up" && state.dir !== "down") return "I can't see Nifty's direction right now. " + rainLine();
     var day = new Date(state.at + 19800000).toISOString().slice(0, 10), today = new Date(Date.now() + 19800000).toISOString().slice(0, 10) === day;
-    var priced = shares.some(function (h) { return h[1]; });
-    return "Nifty was " + (state.dir === "up" ? "up (green)" : "down (red)") + " against its previous close at the last update, " + clock(state.at) + " Indian time" + (today ? " today" : " on " + day.split("-").reverse().join(".")) + ". The background colour follows it. " + (priced ? "The falling letters are the Nifty 50 shares with their prices from Google. Prices can be up to 20 minutes late." : "The falling letters are the names of the Nifty 50 shares.");
+    return "Nifty was " + (state.dir === "up" ? "up (green)" : "down (red)") + " against its previous close at the last update, " + clock(state.at) + " Indian time" + (today ? " today" : " on " + day.split("-").reverse().join(".")) + ". " + rainLine();
   };
   // "price of Reliance": the same Google price that falls in the background
   var SAY = { INFY: "infosys", SBIN: "sbi|state bank", LT: "larsen|l&t|l & t", "M&M": "mahindra & mahindra|mahindra and mahindra", HDFCBANK: "hdfc bank", HDFCLIFE: "hdfc life", ICICIBANK: "icici", AXISBANK: "axis", KOTAKBANK: "kotak", BHARTIARTL: "airtel|bharti", ASIANPAINT: "asian paints?", MARUTI: "maruti", SUNPHARMA: "sun pharma", TATASTEEL: "tata steel", TMPV: "tata motors", TATACONSUM: "tata consumer", BAJFINANCE: "bajaj finance", BAJAJFINSV: "bajaj finserv", "BAJAJ-AUTO": "bajaj auto", HINDUNILVR: "hindustan unilever|hul", NESTLEIND: "nestle", ULTRACEMCO: "ultratech", POWERGRID: "power ?grid", COALINDIA: "coal india", ETERNAL: "eternal|zomato", ADANIENT: "adani enterprises?", ADANIPORTS: "adani ports?", APOLLOHOSP: "apollo", DRREDDY: "dr\\.? ?reddy'?s?", EICHERMOT: "eicher", HCLTECH: "hcl", JIOFIN: "jio", JSWSTEEL: "jsw", MAXHEALTH: "max health\\w*", SHRIRAMFIN: "shriram", SBILIFE: "sbi life", TECHM: "tech mahindra", GRASIM: "grasim" };
@@ -5156,7 +5300,7 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
     if (!/\b(price|rate|share|stock|kitna|bhav|value)\b/.test(q)) return "";
     var best = null, len = 0;
     shares.forEach(function (h) { var m = new RegExp("(?:^|[^a-z])(" + h[0].toLowerCase() + (SAY[h[0]] ? "|" + SAY[h[0]] : "") + ")(?![a-z])").exec(q); if (m && m[1].length > len) { best = h; len = m[1].length; } });
-    return best && best[1] ? best[0] + " was ₹" + best[1].toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " at the last update from Google. It can be up to 20 minutes late. This is information only, not advice." : "";
+    return best && best[1] ? best[0] + " was ₹" + best[1].toLocaleString("en-IN", { maximumFractionDigits: 2 }) + (best[2] > 0 ? ", up from its previous close," : best[2] < 0 ? ", down from its previous close," : "") + " at the last update from Google. It can be up to 20 minutes late. This is information only, not advice." : "";
   };
   var asked = 0;
   function ask(force) {
@@ -5164,10 +5308,10 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
     var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 12000);
     fetch(WORKER_BASE + "/nifty", { signal: stop.signal, cache: "no-store", credentials: "omit" }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (d) { state = d && d.ok && (d.dir === "up" || d.dir === "down") && +d.at ? { dir: d.dir, at: +d.at } : { dir: "none", at: 0 };
-        var list = (d && Array.isArray(d.stocks) ? d.stocks : []).filter(function (h) { return Array.isArray(h) && /^[A-Z0-9&-]{2,12}$/.test(h[0]) && h[1] >= 0; }).slice(0, 60);
+        var list = (d && Array.isArray(d.stocks) ? d.stocks : []).filter(function (h) { return Array.isArray(h) && /^[A-Z0-9&-]{2,12}$/.test(h[0]) && h[1] >= 0; }).slice(0, 60).map(function (h) { return [h[0], h[1], typeof h[2] === "number" ? h[2] : null]; });
         if (list.length && list.join() !== shares.join()) { shares = list; strips(); if (on && calm.matches) draw(0); } })
       .catch(function () { if (Date.now() - state.at > 1800000 && open()) state = { dir: "none", at: 0 }; })
-      .finally(function () { clearTimeout(t); recolour(); show(); });
+      .finally(function () { clearTimeout(t); show(); });
   }
   btn.addEventListener("click", function () { on = !on; try { localStorage.setItem("rain_on_v1", on ? "1" : "0"); } catch (_) {} run(); });
   addEventListener("resize", function () { if (on) { size(); if (calm.matches) draw(0); } });
@@ -5178,7 +5322,7 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
   // a tap on the heading photo spins it once
   var pic = document.querySelector(".head-pic");
   if (pic) { pic.addEventListener("click", function () { pic.classList.remove("spin"); void pic.offsetWidth; pic.classList.add("spin"); }); pic.addEventListener("animationend", function (e) { if (e.animationName === "photoSpin") pic.classList.remove("spin"); }); }
-  size(); recolour(); run(); show(); ask(true); setInterval(ask, 20000);
+  size(); run(); show(); ask(true); setInterval(ask, 20000);
 })();
 </script>
 </body></html>

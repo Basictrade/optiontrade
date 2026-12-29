@@ -578,6 +578,21 @@ html[data-theme="dark"] header #syncBtn { color: #ffc266; }
 header #syncBar.waiting #syncBtn, html[data-theme="dark"] header #syncBar.waiting #syncBtn { background: #d98a1f; color: #1a1206; }
 .head-break { display: none; } @media (min-width: 1024px) { #syncBar:not([hidden]) + .head-break { display: block; flex-basis: 100%; height: 0; } }
 @media (min-width: 1024px) { header > .head-id { flex: 0 0 452px; } header > .head-id + div { flex: 1 1 0; min-width: 0; } }
+/* ===== closed trades on the left, margin and profit chart on the right ===== */
+.duo-left { min-width: 0; } #duoRight:empty { display: none; }
+@media (min-width: 1100px) {
+  .duo { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+  .duo-left { display: flex; flex-direction: column; } .duo-left > .overflow-x-auto { max-height: none; height: 580px; }
+  #duoRight { min-width: 0; border-left: 1px solid var(--edge); }
+  html[data-theme] body #duoRight > div { background: transparent !important; border: 0; border-radius: 0; box-shadow: none; height: 100%; padding: 16px 12px 12px 16px; }
+  #duoRight .duo-scroll { height: 0; flex: 1 1 0; min-height: 480px; overflow-y: auto; overscroll-behavior: contain; }
+  #duoRight #pnlChartWrap { flex: none; }
+}
+/* the trades of the day under the cursor: their number flashes slowly */
+@keyframes tradeFlash { 0%, 100% { background-color: rgba(240, 200, 102, 0); box-shadow: inset 0 0 0 2px rgba(240, 200, 102, .35); } 50% { background-color: #f0c866; color: #14100a; box-shadow: inset 0 0 0 2px #f0c866; } }
+#tradesTableBody tr.flash-day { background: rgba(240, 200, 102, .16); } #tradesTableBody tr.flash-day > td:first-child { animation: tradeFlash 1.8s ease-in-out infinite; border-radius: 8px; }
+#pnlChart { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { #tradesTableBody tr.flash-day > td:first-child { animation: none; background: #f0c866; color: #14100a; } }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased" data-admin="1">
@@ -836,6 +851,7 @@ header #syncBar.waiting #syncBtn, html[data-theme="dark"] header #syncBar.waitin
 
     <!-- Selected Day / Filtered Trades Detail Table -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="duo"><div class="duo-left">
       <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 id="tableHeading" class="text-base font-bold text-slate-900">Closed Trades Detail (125)</h2>
@@ -859,6 +875,7 @@ header #syncBar.waiting #syncBtn, html[data-theme="dark"] header #syncBar.waitin
           <tbody id="tradesTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
+      </div><div id="duoRight"></div></div>
     </section>
 
     <!-- Main Visual Row: Graph 1 (Horizontal P&L) + Section 2 (Monthly Calendar) -->
@@ -882,9 +899,9 @@ header #syncBar.waiting #syncBtn, html[data-theme="dark"] header #syncBar.waitin
             </label>
           </div>
         </div>
-        <div id="pnlChartWrap" class="relative flex-1 min-h-[460px] w-full" style="height: 1092px;">
+        <div class="duo-scroll"><div id="pnlChartWrap" class="relative flex-1 min-h-[460px] w-full" style="height: 1092px;">
           <canvas id="pnlChart" style="box-sizing: border-box; display: block; height: 1092px; width: 334px;" width="627" height="2047"></canvas>
-        </div>
+        </div></div>
       </div>
 
       <!-- 2. Interactive Monthly Calendar -->
@@ -1006,7 +1023,7 @@ header #syncBar.waiting #syncBtn, html[data-theme="dark"] header #syncBar.waitin
     </div>
   </div>
 
-  <p id="appVersion">Version 29 Dec 2026, 09:03</p>
+  <p id="appVersion">Version 29 Dec 2026, 09:13</p>
   <!-- Helper -->
   <button type="button" id="botBtn" aria-expanded="false" aria-controls="botPane" aria-label="Ask a question about this app" class="falling" style="transform: translate(179px, 305.8px);"><span id="botHi" aria-hidden="true">Ask me</span><span class="jump" style="--lean: -7.94deg; --body: -2.04deg; transform: rotate(14.38deg);"><svg class="chute" viewBox="0 0 140 110" aria-hidden="true"><g fill="none" stroke="#7d8ba0" stroke-width="1.500"><path d="M7 51L56 108M38 51L62 108M70 51v48M102 51L78 108M133 51L84 108"></path></g><g stroke="#0b2a5c" stroke-width="1.500" stroke-linejoin="round"><path d="M6 52C6 20 36 2 70 2 50 12 38 30 38 52 22 43 22 43 6 52z" fill="#0065ff"></path><path d="M38 52C38 30 50 12 70 2v50C54 43 54 43 38 52z" fill="#fff"></path><path d="M102 52C102 30 90 12 70 2v50C86 43 86 43 102 52z" fill="#00d9b4"></path><path d="M134 52C134 20 104 2 70 2 90 12 102 30 102 52 118 43 118 43 134 52z" fill="#0065ff"></path></g></svg><canvas class="robot" id="robotWalk" width="200" height="205" aria-hidden="true"></canvas></span></button>
   <div id="botPane" role="dialog" aria-label="Ask about this app" hidden="">
@@ -1557,6 +1574,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
 
       const ctx = document.getElementById("pnlChart").getContext("2d");
       if (pnlChartInstance) pnlChartInstance.destroy();
+      document.getElementById("pnlChart").dayList = isoList;
       pnlChartInstance = new Chart(ctx, {
         plugins: [horizontalBarValuePlugin],
         type: "bar",
@@ -2003,7 +2021,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
         };
         const sCls = stratColors[t.strategy] || "bg-slate-100 text-slate-800";
         return `
-          <tr class="hover:bg-slate-50 transition">
+          <tr class="hover:bg-slate-50 transition" data-day="${t.exit}">
             <td class="px-3 py-2 text-center whitespace-nowrap tabular-nums font-extrabold ${t.pnl > 0 ? "text-emerald-700" : (t.pnl < 0 ? "text-rose-700" : "text-slate-600")}">${sNo}</td>
             <td class="px-3 py-2 text-center whitespace-nowrap tabular-nums ${pnlCls}">${fmtSigned(t.pnl)}</td>
             <td class="px-3 py-2 text-center whitespace-nowrap tabular-nums text-slate-700">${fmtDisplayDate(t.entry).replace(/\.\d\d(\d\d)$/, ".$1")}</td>
@@ -4280,6 +4298,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     ["About the app", ["What is today's date?", "What time is it?", "What is the date and time now?"], () => `It is ${$("todayDate").textContent}, Indian time.`],
     ["About the app", ["Which version is this?", "When was this app last updated?", "What is the version number?"], () => `${$("appVersion") ? $("appVersion").textContent : "The version is not shown"} (Indian time). That is the app itself. The trades update separately, as soon as Lalit publishes them.`],
     ["About the app", ["Is Nifty up or down today?", "What is the Nifty price?", "Is Nifty green or red?", "Is the market up or down?", "Why is the background green?", "Why is the background red?", "Why is the background blue?", "What is the falling rain in the background?", "What are the falling letters in the background?"], () => niftyLine()],
+    ["Using the page", ["Which trades made this bar in the chart?", "How do I see the trade number of a bar?"], () => "On a computer, move the cursor over a day in the margin and profit chart. The numbers of that day's trades flash slowly in the table on the left. On a phone, tap the bar to see only that day's trades."],
     ["Using the page", ["How do I stop the rain?", "How do I stop the moving background?"], () => "Press Stop rain at the top of the page. Press Start rain to bring it back. Your phone remembers the choice."],
     ["About the app", ["Can you give live market prices?", "What is the Bank Nifty price?", "What is the Sensex price?", "What is the share price of a company?"], () => "I don't have live market prices. The LTP shown on live trades is typed in by Lalit."],
     ["About the app", ["Where does the trade data come from?", "Who enters the trades?", "Are the prices updated automatically?"], () => "Lalit enters each trade and its live price by hand, following his virtual portfolio on Sensibull. They are not pulled from the market automatically."],
@@ -4790,6 +4809,9 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
 (function () {
   document.querySelectorAll("#stackTabs button, .stack-bar button.stack-made").forEach(function (b) { b.remove(); });
   document.querySelectorAll(".stack-card").forEach(function (c) { c.classList.remove("stack-card", "away"); c.removeAttribute("style"); });
+  var right = document.getElementById("duoRight"), cal = document.getElementById("calendarMultiWrap").closest(".rounded-2xl");
+  while (right.firstElementChild) cal.parentElement.insertBefore(right.firstElementChild, cal);
+  document.querySelectorAll("tr.flash-day").forEach(function (t) { t.classList.remove("flash-day"); });
   document.querySelectorAll('body > div[style*="100svh"]').forEach(function (d) { d.remove(); });
   document.documentElement.classList.remove("lenis", "lenis-smooth", "lenis-scrolling", "lenis-stopped", "stack-measure");
 })();
@@ -4838,7 +4860,7 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
     var old = deck, was = cards; deck = find();
     bar.classList.toggle("hidden", !deck || deck.bar !== bar);
     boxes.forEach(function (b) { if (!deck || deck.box !== b) b.style.minHeight = ""; });
-    cards = deck ? deck.items.filter(function (c) { var s = c.el.offsetHeight > 0; if (c.btn) c.btn.hidden = !s; return s; }) : [];
+    cards = deck ? deck.items.filter(function (c) { var s = c.el.offsetHeight > 0 && !(c.el !== trades && trades.contains(c.el)); if (c.btn) c.btn.hidden = !s; return s; }) : [];
     if (!deck) return;
     var same = old && old.key === deck.key, y = scrollY, gap = deck.box ? 16 : 20;
     if (same && deck.box) cards.forEach(function (c, i) { if (was[i]) { c.p = was[i].p; c.e = was[i].e; } });       // a price refresh must not restart the motion
@@ -4923,6 +4945,34 @@ a.news-item:hover b, a.news-item:focus-visible b { text-decoration: underline; }
   document.addEventListener("focusin", function (e) { cards.forEach(function (c) { if (c.el.contains(e.target) && c.el.classList.contains("away") && e.target.matches(":focus-visible")) go(c); }); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
   measure(); watch();
+
+  // wide screens: the day chart sits beside the closed trades; narrow screens: it is its own card again
+  var wide = matchMedia("(min-width: 1100px)"), right = document.getElementById("duoRight"), tradesTab = all[2].btn, canvas = document.getElementById("pnlChart");
+  function place() {
+    unflash(); if (wide.matches === (chart.parentElement === right)) return;
+    if (wide.matches) { chart.classList.remove("stack-card", "away"); chart.removeAttribute("style"); right.appendChild(chart); }
+    else { split.insertBefore(chart, cal); chart.classList.add("stack-card"); chart.style.zIndex = 4; }
+    tradesTab.textContent = wide.matches ? "Trades and chart" : "Trades"; measure(); watch();
+  }
+  // cursor on a day in the chart: that day's trade numbers flash slowly in the table
+  var day = null, box = document.querySelector(".duo-left > .overflow-x-auto"), glide = 0;
+  function unflash() { day = null; clearTimeout(glide); document.querySelectorAll("tr.flash-day").forEach(function (t) { t.classList.remove("flash-day"); }); }
+  function flash(iso) {
+    if (iso === day) return; unflash(); day = iso; if (!iso) return;
+    var rows = [].filter.call(document.querySelectorAll("#tradesTableBody tr"), function (t) { return t.dataset.day === iso; }); if (!rows.length) return;
+    rows.forEach(function (t) { t.classList.add("flash-day"); });
+    glide = setTimeout(function () {                       // bring them into view inside the table only; the page itself does not move
+      var b = box.getBoundingClientRect(), head = box.querySelector("thead").offsetHeight, a = rows[0].getBoundingClientRect().top - b.top - head, z = rows[rows.length - 1].getBoundingClientRect().bottom - b.top;
+      if (a < 0 || z > box.clientHeight) box.scrollTo({ top: box.scrollTop + a - Math.max(8, (box.clientHeight - head - (z - a - head)) / 2), behavior: calm.matches ? "auto" : "smooth" });
+    }, 160);
+  }
+  canvas.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch" || !wide.matches || !window.Chart || !Chart.getChart) return;
+    var ch = Chart.getChart(canvas), r = canvas.getBoundingClientRect(), y = e.clientY - r.top; if (!ch) return;
+    var ok = y >= ch.chartArea.top && y <= ch.chartArea.bottom; flash(ok ? (canvas.dayList || [])[Math.round(ch.scales.y.getValueForPixel(y))] || null : null);
+  });
+  canvas.addEventListener("pointerleave", unflash);
+  wide.addEventListener("change", place); place();
 })();
 </script>
 <script id="rainScript">

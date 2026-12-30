@@ -493,9 +493,12 @@ html[data-theme] .ip .trades-table th { text-align: center; } html[data-theme] .
 .wa-form label { font-weight: 600; font-size: 14px; display: flex; flex-direction: column; gap: 5px; } .wa-form textarea { width: 100%; padding: 9px 11px; border-radius: 9px; font-size: 16px; line-height: 1.4; resize: vertical; min-height: 84px; font-weight: 500; }
 .wa-btn { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 10px; background: #0b7a43; color: #fff !important; font-weight: 700; font-size: 15px; text-decoration: none; padding: 0 18px; } .ip-card .wa-btn { align-self: flex-start; } .wa-btn:focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
 .wa-form small { font-size: 13.5px; line-height: 1.35; } .wa-form small:empty { display: none; }
-.ip-tabs:has([data-tab=wa]) { grid-auto-columns: auto; } @media (max-width: 700px) { .ip-tabs:has([data-tab=wa]) { grid-auto-flow: row; grid-template-columns: repeat(4, auto); } .ip-tabs [data-tab=wa] { grid-column: 1 / -1; } .ip-tabs [data-tab=wa][aria-selected=false] { border: 1px solid var(--edge); } }
+.ip-tabs:has([data-tab=ct]) { grid-auto-columns: auto; } @media (max-width: 700px) { .ip-tabs:has([data-tab=ct]) { grid-auto-flow: row; grid-template-columns: repeat(4, auto); } .ip-tabs [data-tab=ct] { grid-column: 1 / -1; } .ip-tabs:has([data-tab=wa]) [data-tab=ct] { grid-column: span 2; } .ip-tabs:has([data-tab=wa]) [data-tab=wa] { grid-column: span 2; } .ip-tabs [data-tab=ct][aria-selected=false] { border: 1px solid var(--edge); } .ip-tabs [data-tab=wa] { grid-column: 1 / -1; } .ip-tabs [data-tab=wa][aria-selected=false] { border: 1px solid var(--edge); } }
 #botLog .wa-form textarea { min-height: 58px; height: 58px; }
 #botLog .wa-tell { width: 100%; } #botLog .wa-tell textarea { height: 84px; font-size: 16px; } .tell-body { display: flex; flex-direction: column; gap: 8px; } .tell-body:empty { display: none; }
+.wa-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; } .wa-agree input { width: 20px !important; height: 20px; min-height: 0 !important; flex-shrink: 0; margin-top: 1px; }
+.wa-num { display: block; font-weight: 600; font-size: 14px; margin: 10px 0 5px; } #invContact .ip-note { margin: 5px 0 0; } #invContact .ct-warn { margin-top: 14px; } #invContact .ip-btn { display: block; margin-top: 14px; } :is(#invWaPref, #invHello, #invContact, .auto-box) input { width: 100%; max-width: 320px; min-height: 44px; padding: 8px 11px; border-radius: 9px; font-size: 16px; } :is(#invWaPref, #invHello) .ip-btns { margin-top: 12px; } .auto-box { border-top: 1px solid var(--edge); margin-top: 12px; padding-top: 12px; } .auto-box .ip-btn { margin: 0 0 0 8px; }
+.wa-auto { background: var(--soft); border: 1px solid var(--edge); border-radius: 12px; padding: 12px; width: 100%; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; font-weight: 600; } .wa-auto .tell-no { white-space: pre-line; font-weight: 500; } #botLog > .tell-group { padding: 8px 12px; text-align: left; }
 #invHello { margin-bottom: 14px; } #invHello[hidden], #adminContacts[hidden] { display: none; } #invHello h3, #adminContacts h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; } #invHello .ip-note { margin: 0 0 12px; }
 #adminContacts { background: var(--soft); border: 1px solid var(--edge); border-radius: 12px; padding: 14px; margin-bottom: 14px; } #adminContacts .ip-note { margin: 0; overflow-wrap: anywhere; } #adminContacts .ip-btns { margin: 10px 0; }
 .tell-list > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--edge); font-size: 14px; } .tell-list span { min-width: 0; overflow-wrap: anywhere; } .tell-list .done span { color: var(--mute); }
@@ -702,6 +705,7 @@ html[data-theme="light"] #dayArrow { color: #c77700; }
         <label for="invName" data-reg="">Name</label><div data-reg=""><input id="invName" autocomplete="name" placeholder="Your full name" required=""></div>
         <label for="invEmail" data-reg="">Email<small>optional</small></label><div data-reg=""><input id="invEmail" type="email" autocomplete="email"></div>
         <label for="invPhone" data-reg="">Phone<small>optional</small></label><div data-reg=""><input id="invPhone" type="tel" autocomplete="tel"></div>
+        <label for="invWaOk" data-reg="">WhatsApp<small>optional</small></label><div data-reg=""><label class="wa-agree"><input id="invWaOk" type="checkbox"> <span>Send me a WhatsApp message when a virtual trade is opened or closed. I can stop this at any time.</span></label></div>
         <label for="invUsername">Login name</label><div><input id="invUsername" required="" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
         <label for="invPassword">Password</label><div><input id="invPassword" type="password" required="" autocomplete="new-password"></div>
       </div>
@@ -1038,7 +1042,7 @@ html[data-theme="light"] #dayArrow { color: #c77700; }
     </div>
   </div>
 
-  <p id="appVersion">Version 29 Dec 2026, 14:41</p>
+  <p id="appVersion">Version 30 Dec 2026, 09:49</p>
   <!-- Helper -->
   <button type="button" id="botBtn" aria-expanded="false" aria-controls="botPane" aria-label="Ask a question about this app" class="falling" style="transform: translate(179px, 305.8px);"><span id="botHi" aria-hidden="true">Ask me</span><span class="jump" style="--lean: -7.94deg; --body: -2.04deg; transform: rotate(14.38deg);"><svg class="chute" viewBox="0 0 140 110" aria-hidden="true"><g fill="none" stroke="#7d8ba0" stroke-width="1.500"><path d="M7 51L56 108M38 51L62 108M70 51v48M102 51L78 108M133 51L84 108"></path></g><g stroke="#0b2a5c" stroke-width="1.500" stroke-linejoin="round"><path d="M6 52C6 20 36 2 70 2 50 12 38 30 38 52 22 43 22 43 6 52z" fill="#0065ff"></path><path d="M38 52C38 30 50 12 70 2v50C54 43 54 43 38 52z" fill="#fff"></path><path d="M102 52C102 30 90 12 70 2v50C86 43 86 43 102 52z" fill="#00d9b4"></path><path d="M134 52C134 20 104 2 70 2 90 12 102 30 102 52 118 43 118 43 134 52z" fill="#0065ff"></path></g></svg><canvas class="robot" id="robotWalk" width="200" height="205" aria-hidden="true"></canvas></span></button>
   <div id="botPane" role="dialog" aria-label="Ask about this app" hidden="">
@@ -3924,7 +3928,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   $("investorAuthForm").addEventListener("submit", async e => {
     e.preventDefault(); if (busy) return;
     const username = $("invUsername").value.trim(), password = $("invPassword").value;
-    const body = mode === "register" ? { name: $("invName").value.trim(), username, password, email: $("invEmail").value.trim(), phone: $("invPhone").value.trim() } : { username, password };
+    const body = mode === "register" ? { name: $("invName").value.trim(), username, password, email: $("invEmail").value.trim(), phone: $("invPhone").value.trim(), whatsapp: $("invWaOk").checked } : { username, password };
+    if (body.whatsapp && !waNumber(body.phone)) { $("invAuthMsg").textContent = "For WhatsApp messages, please enter your phone number. Outside India, start with + and the country code."; $("invPhone").focus(); return; }
     busy = true; $("invAuthSubmitBtn").disabled = true; $("invAuthMsg").textContent = "";
     const r = await api("/auth/" + mode, body);
     busy = false; $("invAuthSubmitBtn").disabled = false;
@@ -4013,7 +4018,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const cur = readOnly ? (box.dataset.tab || "sum") : (tab = tab || (a.invested ? "sum" : "money"));
     const row = (k, v, c, cls) => `<tr class="${cls || ""}"><th scope="row">${k}</th><td class="${c || ""}">${v}</td></tr>`;
     const none = (n, t) => `<tr><td colspan="${n}" class="ip-empty"><div style="max-width:calc(100vw - 76px)">${t}</div></td></tr>`;
-    const tabs = `<div class="ip-tabs" role="tablist">${[["sum", "Summary"], ["trades", "Trades"], ["cal", "Calendar"], ["money", "Money"], ...(readOnly ? [] : [["wa", "Contact us via WhatsApp"]])].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join("")}</div>`;
+    const tabs = `<div class="ip-tabs" role="tablist">${[["sum", "Summary"], ["trades", "Trades"], ["cal", "Calendar"], ["money", "Money"], ["ct", "Update contact info"], ...(readOnly ? [] : [["wa", "Contact us via WhatsApp"]])].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join("")}</div>`;
     const plusMinus = Math.round(a.net) > 0 ? "In plus" : Math.round(a.net) < 0 ? "In minus" : "No change";
 
     // table with axes: dates down the side from the day funds were added, profit or loss across
@@ -4064,7 +4069,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
           <div class="ip-btns"><button class="ip-btn warn" ${a.cash < 1 ? "disabled" : ""}>Withdraw</button><button type="button" class="ip-btn line" data-all ${a.cash < 1 || a.locked ? "disabled" : ""}>Withdraw everything</button></div></form></div>`) + `
       <div class="ip-card"><h3>Money history</h3>${readOnly ? "" : `<p class="ip-note">Trades opened after the time shown are copied. Trades opened before it are not. An investment can be cancelled until a trade has used it.</p>`}<div class="ip-scroll"><table><thead><tr><th>Date</th><th>Entry</th><th class="r">Amount</th><th></th></tr></thead><tbody>${bookRows || none(4, "No money added yet.")}</tbody></table></div></div>`;
 
-    const waPane = `<div class="ip-card"><h3>Message our team</h3><p class="ip-note">Your message opens in WhatsApp with your name filled in. Press send there. Our team will reply in your WhatsApp, so they will see your WhatsApp number.</p><div class="wa-form" id="invWa"></div></div>`;
+    const waPane = `<div class="ip-card"><h3>Message our team</h3><p class="ip-note">Your message opens in WhatsApp with your name filled in. Press send there. Our team will reply in your WhatsApp, so they will see your WhatsApp number.</p><div class="wa-form" id="invWa"></div></div><div class="ip-card" style="margin-top:14px"><h3>Trade messages on WhatsApp</h3><div id="invWaPref"></div></div>`;
     if (chart && !document.body.contains(chart.canvas)) { chart.destroy(); chart = null; }
     if (chart && box.contains(chart.canvas)) { chart.destroy(); chart = null; }
     box.innerHTML = `
@@ -4074,9 +4079,11 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
         <div class="ip-card"><dt>Invested in market</dt><dd>${rs(a.locked)}</dd><dd class="sub ip-note">${a.mine.length} live trade${a.mine.length === 1 ? "" : "s"}</dd></div>
         <div class="ip-card"><dt>Cash available</dt><dd>${rs(a.cash)}</dd><dd class="sub ip-note">can be withdrawn</dd></div>
         <div class="ip-card"><dt>Profit / loss</dt><dd class="${tone(a.net)}">${srs(a.net)}</dd><dd class="sub ${tone(a.net)}">${pc(a.pct)} so far</dd></div>
-      </dl>${tabs}<div class="ip-pane">${cur === "sum" ? summary : cur === "trades" ? tradesPane : cur === "cal" ? calPane : cur === "wa" ? waPane : money}</div>`;
+      </dl>${tabs}<div class="ip-pane">${cur === "sum" ? summary : cur === "trades" ? tradesPane : cur === "cal" ? calPane : cur === "wa" ? waPane : cur === "ct" ? `<div class="ip-card" id="invContact"></div>` : money}</div>`;
     const waBox = box.querySelector("#invWa"); if (waBox) { const area = whatsappForm(waBox, typed.invWaText); area.id = "invWaText"; }
-    Object.entries(typed).forEach(([id, v]) => { const el = box.querySelector("#" + id); if (el && v) el.value = v; });
+    const ctBox = box.querySelector("#invContact"); if (ctBox) contactForm(ctBox, box, p, readOnly);
+    const prefBox = box.querySelector("#invWaPref"); if (prefBox) waPref(prefBox, "invWaPhone");
+    Object.entries(typed).forEach(([id, v]) => { const el = box.querySelector("#" + id); if (el && (v || /^ct/.test(id))) el.value = v; });
     if (focus) { const el = box.querySelector("#" + focus); if (el) el.focus({ preventScroll: true }); }
     box.querySelectorAll(".ip-scroll").forEach((e, i) => { if (scroll[i]) { e.scrollLeft = scroll[i][0]; e.scrollTop = scroll[i][1]; } });
     const cv = box.querySelector("canvas"); if (cv) drawChart(cv, a);
@@ -4141,12 +4148,13 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const say = t => { $("adminInvestorsTbody").innerHTML = `<tr><td colspan="11" class="ip-empty">${esc(t)}</td></tr>`; $("adminInvSummary").textContent = ""; };
     if (!isAdmin) return;
     if (!sessionAdminPin) { investors = []; say("Enter your PIN to see investors."); return askPin(); }
-    if (!investors.length) say("Loading");
+    auto = null; if (!investors.length) say("Loading");
     const r = await api("/investors", null, { "X-Admin-Pin": sessionAdminPin });
     if (!r.ok) return say(r.error);
-    investors = (r.investors || []).filter(p => !removed.has(idOf(p))); drawInvestors();
+    investors = (r.investors || []).filter(p => !removed.has(idOf(p))).map(p => { const e = edited.get(idOf(p)); return e && (p.contactAt || "") < e.contactAt ? { ...p, phone: e.phone, email: e.email, contactAt: e.contactAt, waOptInAt: e.waOptInAt } : p; }); drawInvestors();
   }
   // admin deletes one investor for good
+  const edited = new Map();      // contact info the admin just saved, for the same reason as removed
   const removed = new Set(), idOf = p => p.username + "|" + (p.createdAt || "");      // the server list can lag for a minute, so hide a deleted one here at once
   async function removeInvestor(p) {
     if (!isAdmin || busy || !p) return;
@@ -4160,7 +4168,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   }
   // ---------- new investors: their contact details for the admin's phone and WhatsApp ----------
   // The contact name is the name in this list with (Investor) behind it, so a search for Investor finds them all.
-  const SAVED_KEY = "sensibull_inv_saved_v1", HELLO_KEY = "sensibull_inv_hello_v1";     // login names only, never phone numbers
+  const SAVED_KEY = "sensibull_inv_saved_v1", HELLO_KEY = "sensibull_inv_hello_v2";     // login names only, never phone numbers
+  const savedId = p => idOf(p) + (p.contactAt ? "|" + p.contactAt : "");      // changed contact info counts as not saved yet
   const listOf = k => { try { const l = JSON.parse(get(k)); return Array.isArray(l) ? l : []; } catch (_) { return []; } };
   function contactName(p) { const n = String(p.name || p.username).trim(), same = investors.filter(x => String(x.name || x.username).trim().toLowerCase() === n.toLowerCase()).length > 1; return `${n}${same ? ` ${p.username}` : ""} (Investor)`; }
   function saveContacts(list) {
@@ -4168,36 +4177,84 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const text = list.map(p => ["BEGIN:VCARD", "VERSION:3.0", `N:;${v(contactName(p))};;;`, `FN:${v(contactName(p))}`, `TEL;TYPE=CELL:+${waNumber(p.phone)}`, ...(p.email ? [`EMAIL:${v(p.email)}`] : []), `NOTE:${v(`${CHANNEL_NAME}, login name ${p.username}`)}`, "END:VCARD"].join("\r\n")).join("\r\n") + "\r\n";
     const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "text/vcard;charset=utf-8" }));
     a.href = url; a.download = list.length === 1 ? "investor-contact.vcf" : "investor-contacts.vcf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-    put(SAVED_KEY, JSON.stringify([...new Set([...listOf(SAVED_KEY), ...list.map(idOf)])])); drawContacts();
+    put(SAVED_KEY, JSON.stringify([...new Set([...listOf(SAVED_KEY), ...list.map(savedId)])])); drawContacts();
     showToast("Open the downloaded file to add the contacts");
   }
   function drawContacts() {
     const box = $("adminContacts"); box.innerHTML = ""; box.hidden = !isAdmin || !investors.length; if (box.hidden) return;
-    const saved = new Set(listOf(SAVED_KEY)), can = investors.filter(p => waNumber(p.phone)), fresh = can.filter(p => !saved.has(idOf(p))), names = l => l.slice(0, 12).map(p => p.name || p.username).join(", ") + (l.length > 12 ? ` and ${l.length - 12} more` : "");
+    const saved = new Set(listOf(SAVED_KEY)), can = investors.filter(p => waNumber(p.phone)), fresh = can.filter(p => !saved.has(savedId(p))), names = l => l.slice(0, 12).map(p => p.name || p.username).join(", ") + (l.length > 12 ? ` and ${l.length - 12} more` : "");
     const line = (tag, t) => { const e = document.createElement(tag); e.textContent = t; if (tag === "p") e.className = "ip-note"; box.appendChild(e); }, btns = document.createElement("div"); btns.className = "ip-btns";
     const button = (t, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "ip-btn small " + cls; b.textContent = t; b.addEventListener("click", fn); btns.appendChild(b); };
-    line("h3", fresh.length ? `${plural(fresh.length, "new contact")} to save` : "Investor contacts");
+    line("h3", fresh.length ? `${plural(fresh.length, fresh.some(p => p.contactAt) ? "new or changed contact" : "new contact")} to save` : "Investor contacts");
     line("p", fresh.length ? names(fresh) : can.length ? "You have downloaded every investor's contact on this device." : "No investor has given a usable phone number yet.");
     if (fresh.length) { button(fresh.length === 1 ? "Save contact" : "Save contacts", "go", () => saveContacts(fresh));
       button("Send to my WhatsApp", "line", () => window.open(`https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent("New investors\n\n" + fresh.slice(0, 25).map(p => `${contactName(p)}\n+${waNumber(p.phone)}`).join("\n\n") + (fresh.length > 25 ? `\n\nand ${fresh.length - 25} more in All investors` : ""))}`, "_blank", "noopener")); }
     if (can.length > fresh.length) button("Save all again", "line", () => saveContacts(can));
     if (btns.children.length) box.appendChild(btns);
     const none = investors.filter(p => !waNumber(p.phone)); if (none.length) line("p", `No usable phone number: ${names(none)}.`);
+    drawAuto(box);
   }
-  // the investor's own side: one message to the team, so their name and number arrive in the team's WhatsApp
+  // phone number and email: the investor changes their own, the admin can change them for one investor
+  function contactForm(host, box, p, byAdmin) {
+    const on = Boolean(p.waOptInAt), warn = !on ? "" : byAdmin ? "WhatsApp trade messages are on for the present number. If you change the number, they stop until the investor agrees again under Contact us via WhatsApp." : "WhatsApp trade messages are on. If you change the number, they will go to the new one. If you remove it, they stop.";
+    host.innerHTML = `<h3>Update contact info</h3><p class="ip-note">${byAdmin ? "Both are optional. Only you and this investor can see them." : "Both are optional. Only you and our team can see them."}</p>
+      <form novalidate><label class="wa-num" for="ctPhone">Phone number</label><input id="ctPhone" type="tel" autocomplete="${byAdmin ? "off" : "tel"}" maxlength="30" value="${esc(p.phone || "")}"><p class="ip-note">Outside India, start with + and the country code.</p>
+      <label class="wa-num" for="ctEmail">Email address</label><input id="ctEmail" type="email" autocomplete="${byAdmin ? "off" : "email"}" maxlength="120" value="${esc(p.email || "")}">${warn ? `<p class="ip-note ct-warn">${warn}</p>` : ""}
+      <p class="ip-msg bad" role="alert"></p><button type="submit" class="ip-btn go">Save contact info</button></form>`;
+    const ph = host.querySelector("#ctPhone"), em = host.querySelector("#ctEmail"), msg = host.querySelector(".ip-msg"), btn = host.querySelector("button");
+    host.querySelector("form").addEventListener("submit", async e => {
+      e.preventDefault(); if (busy) return;
+      const phone = ph.value.trim(), email = em.value.trim(), bad = (el, t) => { msg.textContent = t; el.focus(); };
+      if (phone === (p.phone || "") && email === (p.email || "")) { msg.textContent = "Nothing has changed."; return; }
+      if (phone && phone !== (p.phone || "") && !waNumber(phone)) return bad(ph, "Please check the phone number. Outside India, start with + and the country code.");
+      if (email && email !== (p.email || "") && !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email)) return bad(em, "Please check the email address.");
+      busy = true; btn.disabled = true; msg.textContent = "";
+      const r = await api(byAdmin ? "/admin/investor/contact" : "/investor/contact", { phone, email, ...(byAdmin ? { username: p.username } : {}) }, byAdmin ? { "X-Admin-Pin": sessionAdminPin } : bearer());
+      busy = false; btn.disabled = false;
+      if (!byAdmin && r.status === 401) { showToast("Please log in again"); return logout(); }
+      if (!r.ok || !r.profile) {
+        const t = r.status === 404 && !r.missing ? (byAdmin ? "Not saved. Your Cloudflare server needs the new code first." : "Not saved. This is not ready yet, please try again later.") : r.error || "That did not work. Please try again.", now = document.contains(msg) ? msg : box.querySelector("#invContact .ip-msg");
+        if (now) now.textContent = t; else showToast(t); return;
+      }
+      const stopped = on && !r.profile.waOptInAt;
+      if (box.querySelector("#invContact")) box.innerHTML = "";      // so the form shows what the server saved
+      if (byAdmin) { edited.set(idOf(p), r.profile); investors = investors.map(x => idOf(x) === idOf(p) ? r.profile : x); drawInvestors(); }
+      else { keep(r.profile); $("invHello").dataset.user = ""; if (view === "inv") showDash(); }
+      showToast(stopped ? "Contact info saved. WhatsApp messages are now off" : "Contact info saved");
+    });
+  }
+  // the investor's own side: agree to trade messages on WhatsApp, or stop them
+  function waPref(host, id, after) {
+    const p = profile; if (!p) return;
+    const on = Boolean(p.waOptInAt);
+    host.innerHTML = on ? `<p class="ip-note">On. Trade messages go to the number ending ${esc(waNumber(p.phone).slice(-4))}.</p><div class="ip-btns"><button type="button" class="ip-btn line">Stop messages</button></div><p class="ip-msg bad" role="alert"></p>`
+      : `<p class="ip-note">Our team can send you a WhatsApp message when a virtual trade is opened or closed. This is optional, and you can stop it here at any time.</p><label class="wa-num" for="${id}">Your WhatsApp number</label><input id="${id}" type="tel" autocomplete="tel" value="${esc(p.phone || "")}"><div class="ip-btns"><button type="button" class="ip-btn go">Yes, send me messages</button></div><p class="ip-msg bad" role="alert"></p>`;
+    const btn = host.querySelector("button"), msg = host.querySelector(".ip-msg"), num = host.querySelector("input");
+    btn.addEventListener("click", async () => {
+      if (!on && !waNumber(num.value)) { msg.textContent = "Please check the number. Outside India, start with + and the country code."; num.focus(); return; }
+      btn.disabled = true; msg.textContent = "";
+      const r = await api("/investor/whatsapp", on ? { on: false } : { on: true, phone: num.value.trim() }, bearer());
+      btn.disabled = false;
+      if (!r.ok || !r.profile) { msg.textContent = r.status === 404 ? "This is not ready yet. Please try again later." : r.error || "That did not work. Please try again."; return; }
+      keep(r.profile); showToast(on ? "WhatsApp messages stopped" : "You will get trade messages on WhatsApp"); if (after) after(); drawHello(); drawDash($("investorDash"), profile, false);
+    });
+  }
   function drawHello() {
-    const box = $("invHello"), p = profile; box.hidden = !p || listOf(HELLO_KEY).includes(p.username); box.innerHTML = ""; if (box.hidden) return;
-    const done = () => { put(HELLO_KEY, JSON.stringify([...new Set([...listOf(HELLO_KEY), p.username])])); box.hidden = true; };
-    box.innerHTML = `<h3>Get trade messages on WhatsApp</h3><p class="ip-note">Send this message to our team. They will see your name and WhatsApp number, and can then message you when a virtual trade is opened or closed. This is optional.</p><div class="ip-btns"><a class="wa-btn" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a><button type="button" class="ip-btn line">Not now</button></div>`;
-    box.querySelector("a").href = `https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent(`Hello, I am ${p.name || p.username} (login name ${p.username}). I have opened my portfolio in ${CHANNEL_NAME}. Please save my number and send me trade messages on WhatsApp.`)}`;
-    box.querySelector("a").addEventListener("click", () => setTimeout(done, 500)); box.querySelector("button").addEventListener("click", done);
+    const box = $("invHello"), p = profile; box.hidden = !p || Boolean(p.waOptInAt) || listOf(HELLO_KEY).includes(p.username);
+    if (box.hidden) { box.innerHTML = ""; return; }
+    if (box.dataset.user === p.username && box.firstChild) return;      // do not wipe a number that is being typed
+    box.dataset.user = p.username;
+    const done = () => { put(HELLO_KEY, JSON.stringify([...new Set([...listOf(HELLO_KEY), p.username])])); drawHello(); };
+    box.innerHTML = `<h3>Get trade messages on WhatsApp</h3><div class="hello-pref"></div>`;
+    waPref(box.querySelector(".hello-pref"), "helloWaPhone", done);
+    const no = document.createElement("button"); no.type = "button"; no.className = "ip-btn line"; no.textContent = "Not now"; no.addEventListener("click", done); box.querySelector(".ip-btns").appendChild(no);
   }
   function drawInvestors() {
     staleBank(); drawContacts();
     if (!isAdmin || !investors.length) { if (isAdmin && sessionAdminPin) { $("adminInvestorsTbody").innerHTML = `<tr><td colspan="11" class="ip-empty">Nobody has signed up yet.</td></tr>`; $("adminInvSummary").textContent = ""; } return; }
     const all = investors.map(p => ({ p, a: account(p) })), sum = k => all.reduce((s, x) => s + x.a[k], 0);
     $("adminInvSummary").textContent = `${plural(all.length, "investor")}. ${rs(sum("current"))} invested, ${srs(sum("net"))} profit or loss.`;
-    $("adminInvestorsTbody").innerHTML = all.map(({ p, a }, i) => `<tr><td><b>${esc(p.name || p.username)}</b><small>${esc(p.username)}</small></td><td>${esc(p.email || "-")}<small>${esc(p.phone || "")}</small></td><td>${day(p.createdAt)}${String(p.createdAt || "").length > 10 ? `<small>${clockOf(Date.parse(p.createdAt))}</small>` : ""}</td><td>${a.first ? `${day(a.first)}<small>${a.firstClock}</small>` : "Not yet"}</td><td class="r">${rs(a.current)}${a.withdrawn ? `<small>${rs(a.withdrawn)} withdrawn</small>` : ""}</td><td class="r">${rs(a.locked)}</td><td class="r">${rs(a.cash)}</td><td class="r ${tone(a.net)}"><b>${srs(a.net)}</b></td><td class="r ${tone(a.net)}">${pc(a.pct)}</td><td class="r">${yearText(a)}</td><td><button type="button" class="ip-btn line small" data-see="${i}">Open</button> <button type="button" class="ip-btn danger small" data-del="${i}">Delete</button></td></tr>`).join("");
+    $("adminInvestorsTbody").innerHTML = all.map(({ p, a }, i) => `<tr><td><b>${esc(p.name || p.username)}</b><small>${esc(p.username)}</small></td><td>${esc(p.email || "-")}<small>${esc(p.phone || "")}</small>${p.waOptInAt ? "<small>WhatsApp messages on</small>" : ""}</td><td>${day(p.createdAt)}${String(p.createdAt || "").length > 10 ? `<small>${clockOf(Date.parse(p.createdAt))}</small>` : ""}</td><td>${a.first ? `${day(a.first)}<small>${a.firstClock}</small>` : "Not yet"}</td><td class="r">${rs(a.current)}${a.withdrawn ? `<small>${rs(a.withdrawn)} withdrawn</small>` : ""}</td><td class="r">${rs(a.locked)}</td><td class="r">${rs(a.cash)}</td><td class="r ${tone(a.net)}"><b>${srs(a.net)}</b></td><td class="r ${tone(a.net)}">${pc(a.pct)}</td><td class="r">${yearText(a)}</td><td><button type="button" class="ip-btn line small" data-see="${i}">Open</button> <button type="button" class="ip-btn danger small" data-del="${i}">Delete</button></td></tr>`).join("");
     const box = $("adminInvestorDetail");
     $("adminInvestorsTbody").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => removeInvestor(investors[+b.dataset.del])));
     $("adminInvestorsTbody").querySelectorAll("[data-see]").forEach(b => b.addEventListener("click", () => { const p = investors[+b.dataset.see]; box.dataset.id = p.username; box.dataset.tab = "sum"; box.dataset.day = ""; drawDash(box, p, true); box.scrollIntoView({ behavior: "smooth" }); }));
@@ -4234,6 +4291,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   const few = (list, f, n = 8) => list.slice(0, n).map(f).join("\n") + (list.length > n ? `\nand ${list.length - n} more in the table.` : "");
 
   const HOWTO = [
+    [/(update|change|edit|correct|wrong|add).*(phone|mobile|e-?mail|contact)/, "Open Investors portfolio and log in, then open the Update contact info tab. Enter your phone number or email and press Save contact info. Admin: open All investors, press Open beside the person, then use the same tab."],
     [/forgot|reset.*password|password.*(change|reset|bhool)|bhool/, "This app cannot reset a password by itself. Please ask Lalit."],
     [/(delete|remove).*(investor|portfolio|account)/, "Admin only: open All investors and press Delete beside the person, or open them and press Delete portfolio. It cannot be undone."],
     [/calend[ae]r/, "Lalit's calendar is on the Lalit's trades page. Your own is under Investors portfolio, in the Calendar tab. Tap a coloured day to see its trades."],
@@ -4437,7 +4495,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     ["About the app", ["Is Lalit SEBI registered?", "Is Lalit a registered advisor?", "What is Lalit's experience?"], () => UNABLE],
     ["About the app", ["How do I contact Lalit?", "What is Lalit's phone number?", "What is Lalit's email?"], () => "Write to our team on WhatsApp at +62 811 1980 810. Type your message in the box below, or press Contact us via WhatsApp in your portfolio. His YouTube channel is @LalitSharma-gx4vs."],
     ["About the app", ["How do I send a WhatsApp message?", "How do I message your team?", "What is the WhatsApp number?", "Can I talk to a person?", "How do I get support?", "Contact Lalit", "Talk to Lalit", "Customer care", "WhatsApp", "I need help from your team"], () => "Write to our team on WhatsApp at +62 811 1980 810. Type your message in the box below, or log in and press Contact us via WhatsApp. WhatsApp opens with the message filled in. Press send there."],
-    ["Your account", ["How do I get trade messages on WhatsApp?", "Will I get a WhatsApp message for a new trade?"], () => "Give your phone number when you sign up, or log in and send our team a message with Contact us via WhatsApp. The team sends trade messages by hand, so please do not depend on them. The Live Positions box always shows what is published."],
+    ["Your account", ["How do I get trade messages on WhatsApp?", "Will I get a WhatsApp message for a new trade?"], () => "Log in, open Contact us via WhatsApp and turn on Trade messages on WhatsApp. You can stop them in the same place. Messages can be late or missed, so please do not depend on them. The Live Positions box always shows what is published."],
     ["About the app", ["Where will I get the reply to my WhatsApp message?", "Will the team reply in this chat?"], () => "The reply comes in your own WhatsApp, not in this chat."],
     ["About the app", ["What is the YouTube channel?", "Where can I watch the videos?", "How do I open the YouTube channel?"], "youtube channel"],
     ["About the app", ["What is today's date?", "What time is it?", "What is the date and time now?"], () => `It is ${$("todayDate").textContent}, Indian time.`],
@@ -4489,7 +4547,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     ["Your account", ["How do I log out?"], "how do i log out"],
     ["Your account", ["I forgot my password", "How do I reset my password?", "Can I change my password?"], "forgot password"],
     ["Your account", ["What is a login name?", "I forgot my login name", "What is my login name?"], () => profile ? `Your login name is ${profile.username}.` : "It is the name you chose when signing up. The app suggests your own name in small letters with no spaces, such as rajeshkumar. If you forgot it, ask Lalit. He can see it in his list."],
-    ["Your account", ["Do I need an email or phone number?", "Is my email required?"], () => "No. Email and phone are optional. If you give them, only the admin can see them."],
+    ["Your account", ["Do I need an email or phone number?", "Is my email required?"], () => "No. Email and phone are optional. If you give them, only the admin can see them. You can add or change them later in the Update contact info tab."],
+    ["Your account", ["How do I change my phone number?", "How do I update my email?", "How do I update my contact info?", "How do I add my phone number?"], () => "Open Investors portfolio and log in, then open the Update contact info tab. Enter your phone number or email and press Save contact info. If WhatsApp trade messages are on, they go to your new number."],
     ["Your account", ["How long must my password be?", "What are the password rules?"], () => "At least 4 characters. A longer one is safer. Don't use a password that you use elsewhere."],
     ["Your account", ["Is my password safe?", "Can Lalit see my password?"], () => "The app does not show your password to anyone, and the server keeps only a scrambled form of it. Still, use a password you don't use anywhere else."],
     ["Your account", ["Can other investors see my portfolio?", "Can my friends see my portfolio?", "Who can see my portfolio?", "Is my portfolio private?"], () => "Only you and the admin, Lalit, can see your portfolio. Other investors cannot."],
@@ -4519,12 +4578,13 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     // admin
     ["For the admin", ["How do I log in as admin?", "Where do I enter the PIN?", "How do I open the All investors page?"], () => "Press Admin login at the top and enter the PIN set on the Cloudflare server. The All investors tab then appears."],
     ["For the admin", ["How do I add a new trade?", "How do I add a position?", "How do I enter a live trade?"], "how do i add a position"],
-    ["For the admin", ["How do I tell investors about a new trade?", "How do I tell investors that a trade is closed?", "How do I send a trade to all investors on WhatsApp?", "Does the app send WhatsApp messages by itself?"], () => "Admin only: when you save a new position or close one, I open with a message ready. Press Send for each investor, and WhatsApp opens with the message filled in. Press send there. Nothing goes out by itself. To do it later, press WhatsApp to investors below this chat. It uses the trade you added or closed last. A closing message shows the profit or loss of the whole trade, not each investor's share."],
+    ["For the admin", ["How do I tell investors about a new trade?", "How do I tell investors that a trade is closed?", "How do I send a trade to all investors on WhatsApp?", "Does the app send WhatsApp messages by itself?"], () => "Admin only: when you save a new position or close one, I open. If automatic messages are set up, they go out after 20 seconds to every investor who agreed, unless you press Undo. Keep the page open until then. If they are not set up, press Send for each investor, and WhatsApp opens with the message filled in. Press send there. To do it later, press WhatsApp to investors below this chat. It uses the trade you added or closed last. A closing message shows the profit or loss of the whole trade, not each investor's share."],
     ["For the admin", ["How do I close a trade?", "How do I square off a position?"], "how do i square off"],
     ["For the admin", ["How do I update the live price?", "How do I change the LTP?"], () => "Admin only: with the PIN entered, the Live LTP of a Nifty option updates by itself every 30 seconds in market hours, on your screen only. Type a price in the box to use your own: investors see typed prices within about a minute. Press use auto to go back."],
     ["For the admin", ["Why can investors not see my new trade?", "What does the orange button mean?", "What does the orange bar mean?", "What does publish mean?"], () => "A solid orange button at the top means the change is saved on your device only. Enter your PIN or press Publish now, and investors will see it within about a minute."],
     ["For the admin", ["Are trades from Update Trades copied to investors?", "What does Update Trades do?", "How do I add old closed trades?"], () => "Update Trades adds trades that are already closed. They show in Lalit's record but are not copied to investors. Use Add Position for trades that investors should get."],
     ["For the admin", ["How do I save investor contacts?", "How do I get the phone number of a new investor?", "How do I label investors in WhatsApp?"], () => "Admin only: open All investors. New contacts are shown at the top. Press Save contacts and open the downloaded file to add them to your phone. Each name ends with (Investor), so you can search for Investor in WhatsApp. Labels are added by hand, in the WhatsApp Business app."],
+    ["For the admin", ["How do I change an investor's phone number?", "How do I add an investor's email?", "How do I update an investor's contact info?"], () => "Admin only: open All investors, press Open beside the person, then open Update contact info. If you change the number, automatic WhatsApp messages to that investor stop until they agree again."],
     ["For the admin", ["How do I delete an investor?", "How do I remove a portfolio?"], "how do i delete an investor"],
     ["For the admin", ["How do I back up the trades?", "How do I export the data?", "How do I restore the trades?"], () => "Admin only: open Update Trades, then Backup / Reset. Export JSON Backup saves a copy and Import JSON brings it back. Importing replaces all present trades, for investors too."],
     ["For the admin", ["How do I change the admin PIN?", "I forgot the admin PIN"], () => "Change TRADES_PIN in Cloudflare, under Workers, kitelive, Settings, Variables and Secrets. Use 8 or more digits."],
@@ -4675,7 +4735,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   function showBank(on) { $("botBank").hidden = !on; log.hidden = on; $("botAll").textContent = on ? "Back to chat" : "All questions"; $("botAll").setAttribute("aria-expanded", String(on)); if (on) drawBank(); }
   function suggest() { const v = $("botInput").value.trim(), box = $("botSug"); box.innerHTML = ""; if (v.length < 3) return; closest(tokens(fixSpelling(v)), 3).filter(x => x.score > .3).forEach(x => box.appendChild(Object.assign(pickButton(x.e), {}))); }
 
-  function say(text, who) { const p = document.createElement("p"); p.className = who; p.textContent = text.replace(/([+-])₹/g, "$1\u2060₹"); log.appendChild(p); log.scrollTop = who === "me" ? log.scrollHeight : Math.max(0, p.offsetTop - 60); }
+  function say(text, who) { const p = document.createElement("p"); p.className = who; p.textContent = text.replace(/([+-])₹/g, "$1\u2060₹"); log.appendChild(p); log.scrollTop = who === "me" ? log.scrollHeight : Math.max(0, p.offsetTop - 60); return p; }
   function ask(text) { text = text.trim(); if (!text) return; say(text, "me"); let r; try { r = reply(text); } catch (_) { r = { text: "Something went wrong with that question. Please try other words." }; } say(r.text, "bot"); if (r.team) teamBox(r.team === true ? text : ""); if (r.unable) speakUp(UNABLE); $("botSug").innerHTML = ""; (r.more || []).slice(0, 3).forEach(x => $("botSug").appendChild(pickButton(x.e))); if (r.team) { const p = [...log.querySelectorAll("p")].pop(); log.scrollTop = Math.max(0, p.offsetTop - 8); } }
   const UNABLE = "I am unable to answer your question. Please send a message to our team by replying to this message.";
   // the reply box under that message
@@ -4709,12 +4769,15 @@ const tellKey = t => t.closedAt ? "close_" + t.closedAt : String(t.id);
   }
   // krish's format: NIFTY strike, expiry, @premium, date and time. No call/put and no buy/sell.
   // On closing: the same, with entry and exit premium and the profit or loss of the whole trade (not one investor's share).
-  function tradeMessage(t) {
+  function tradeName(t) {
     let n = String(t.name || "").replace(/\b(CE|PE|call|put|buy|sell|long|short)\b/gi, " ").replace(/(\d)(CE|PE)\b/gi, "$1 ")
       .replace(/\b\d{1,2}(st|nd|rd|th)?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b(\s+(20)?\d\d\b)?/gi, " ").replace(/\s+/g, " ").trim();
     if (!/[a-z]/i.test(n)) n = `NIFTY ${n}`.trim();
+    return n.replace(/\bnifty\b/gi, "NIFTY");
+  }
+  function tradeMessage(t) {
     const stamp = ms => ms ? `${day(istDay(ms))}, ${clockOf(ms).replace(/:\d\d(?= )/, "")}` : "";
-    const head = [n.replace(/\bnifty\b/gi, "NIFTY"), t.expiry ? `expiry ${day(t.expiry)}` : ""];
+    const head = [tradeName(t), t.expiry ? `expiry ${day(t.expiry)}` : ""];
     if (!t.closedAt) return [...head, `@${price(t.entryPrice)}`, stamp(t.openedAt)].filter(Boolean).join(" ");
     const r = Math.round(t.pnl), size = t.lots ? plural(Number(t.lots), "lot") : `quantity ${t.qty}`;
     return [...head, "CLOSED", `entry @${price(t.entryPrice)}`, `exit @${price(t.exitPrice)}`, stamp(t.closedAt)].filter(Boolean).join(" ") + `\n${r > 0 ? `Total profit ${rs(r)}` : r < 0 ? `Total loss ${rs(-r)}` : "No profit or loss"} on ${size}`;
@@ -4722,7 +4785,7 @@ const tellKey = t => t.closedAt ? "close_" + t.closedAt : String(t.id);
   function drawTell() {
     const old = log.querySelector(".wa-tell"); if (!old || !tell) return;
     const t = tell.t, said = new Set(toldMap()[tellKey(t)] || []), seen = new Set(), can = [], no = [];
-    investors.forEach(p => { const n = waNumber(p.phone); if (!n) no.push(p); else if (!seen.has(n)) { seen.add(n); can.push({ p, n }); } });
+    investors.filter(p => !tell.others || !p.waOptInAt).forEach(p => { const n = waNumber(p.phone); if (!n) no.push(p); else if (!seen.has(n)) { seen.add(n); can.push({ p, n }); } });
     const left = can.filter(x => !said.has(x.p.username)), nm = p => p.name || p.username;
     old.innerHTML = `<div class="tell-body tell-top"></div><small role="status"></small><label>Message<textarea rows="3" maxlength="1500"></textarea></label><div class="tell-body tell-rest"></div>`;
     const area = old.querySelector("textarea"), first = old.querySelector(".tell-top"), body = old.querySelector(".tell-rest"), note = old.querySelector("small");
@@ -4743,6 +4806,96 @@ const tellKey = t => t.closedAt ? "close_" + t.closedAt : String(t.id);
     }
     body.appendChild(button("Send once to a WhatsApp group", "tell-group", () => { if (open("")) note.textContent = "WhatsApp is opening. Choose the group, then press send."; }));
   }
+  // ---------- automatic WhatsApp messages (WhatsApp Business Platform, sent by the server) ----------
+  const UNDO_MS = 20000, jobs = new Map();       // trade key -> what is waiting, going or gone
+  let auto = null;                               // the server's answer: { ready, missing, agreed }
+  const NOT_CONNECTED = ["PENDING", "UNVERIFIED", "DISCONNECTED", "OFFLINE", "MIGRATED", "DELETED", "BANNED", "RESTRICTED"];
+  async function autoStatus() {
+    if (!isAdmin || !sessionAdminPin) return null;
+    const r = await api("/wa/status", null, { "X-Admin-Pin": sessionAdminPin });
+    auto = r.ok && Array.isArray(r.missing) ? { ready: !r.missing.length && !(r.number && (r.number.error || NOT_CONNECTED.includes(r.number.status))), missing: r.missing, number: r.number || null, agreed: Number(r.agreed) || 0 } : r.status === 404 ? { ready: false, old: true, missing: [], agreed: 0 } : null;
+    return auto;
+  }
+  // the blanks of Meta's templates trade_opened (4) and trade_closed (6)
+  function autoParams(t) {
+    const at = ms => `${day(istDay(ms))}, ${clockOf(ms).replace(/:\d\d(?= )/, "")}`, r = Math.round(t.pnl), head = [tradeName(t), t.expiry ? day(t.expiry) : "not given"];
+    if (!t.closedAt) return [...head, price(t.entryPrice), at(t.openedAt)];
+    return [...head, price(t.entryPrice), price(t.exitPrice), at(t.closedAt), `${r > 0 ? `profit ${rs(r)}` : r < 0 ? `loss ${rs(-r)}` : "no profit or loss"} on ${t.lots ? plural(Number(t.lots), "lot") : `quantity ${t.qty}`}`];
+  }
+  const stillThere = t => t.closedAt ? TRADES.some(x => x.closedAt === t.closedAt) : OPEN_POSITIONS.some(x => String(x.id) === String(t.id)) || TRADES.some(x => x.openedAt === t.openedAt);
+  function drawJob(j) {
+    if (!j.el || !j.el.isConnected) return;
+    const n = plural(j.total, "investor"), bad = Object.values(j.failed), left = Math.max(0, Math.ceil((j.due - Date.now()) / 1000));
+    const text = { wait: `Sending to ${n} on WhatsApp in ${left} second${left === 1 ? "" : "s"}. Keep this page open.`, going: `Sending to ${n}. ${j.done.length} done.`, stopped: "Not sent.", late: "This page was asleep, so the message was not sent.", gone: "This trade was removed, so nothing was sent.",
+      problem: `${j.error}${j.done.length ? ` Sent to ${j.done.length} of ${j.total} before that.` : " Nothing was sent."}`, sent: `Sent to ${j.done.length} of ${n}.` }[j.state];
+    j.el.innerHTML = ""; const p = document.createElement("div"); p.setAttribute("role", "status"); p.textContent = text; if (j.state === "wait") p.setAttribute("aria-live", "off"); j.el.appendChild(p);
+    if (bad.length) { const d = document.createElement("div"); d.className = "tell-no"; d.textContent = `Not sent:\n${bad.slice(0, 10).join("\n")}${bad.length > 10 ? `\nand ${bad.length - 10} more` : ""}`; j.el.appendChild(d); }
+    const row = document.createElement("div"); row.className = "ip-btns"; const button = (t, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "ip-btn small " + cls; b.textContent = t; b.addEventListener("click", fn); row.appendChild(b); };
+    if (j.state === "wait") { button("Undo, don't send", "warn", () => { clearInterval(j.timer); j.state = "stopped"; drawJob(j); }); button("Send now", "line", () => runJob(j)); }
+    if (["stopped", "late", "problem"].includes(j.state)) button(j.state === "problem" ? "Try again" : "Send now", "go", () => runJob(j));
+    if (j.state === "sent" && bad.length) button("Try the failed ones again", "line", () => runJob(j, true));
+    if (["sent", "stopped", "late", "problem"].includes(j.state)) button("Send by hand", "line", () => offerTell(j.t, false, j.state === "sent"));
+    if (row.children.length) j.el.appendChild(row);
+  }
+  async function runJob(j, retry) {
+    if (j.state === "going") return;
+    clearInterval(j.timer);
+    if (!stillThere(j.t)) { j.state = "gone"; return drawJob(j); }
+    j.state = "going"; j.error = ""; if (retry) j.failed = {}; drawJob(j);
+    for (let i = 0; i < 200; i++) {
+      const was = j.done.length + Object.keys(j.failed).length;
+      if (!isAdmin || !sessionAdminPin) { j.state = "problem"; j.error = "Admin was locked."; break; }
+      const r = await api("/wa/send", { key: tellKey(j.t), kind: j.t.closedAt ? "close" : "open", params: autoParams(j.t), done: j.done, failed: j.failed, retry: Boolean(retry && !i) }, { "X-Admin-Pin": sessionAdminPin });
+      if (Array.isArray(r.done)) { j.done = r.done; j.failed = r.failed || {}; j.total = Number(r.total) || 0; }
+      if (!r.ok) { j.state = "problem"; j.error = r.offline ? "The server did not answer, so some messages may have gone. Trying again will not repeat the ones it has recorded." : r.error; break; }
+      if (!r.left) { j.state = "sent"; break; }
+      if (j.done.length + Object.keys(j.failed).length <= was) { j.state = "problem"; j.error = "Sending stopped."; break; }
+      drawJob(j);
+    }
+    if (j.state === "going") { j.state = "problem"; j.error = "Sending stopped."; }
+    drawJob(j); if (pane.hidden) showToast(j.state === "sent" ? `WhatsApp: sent to ${j.done.length} of ${j.total}` : "WhatsApp messages were not all sent. Open Ask me.");
+  }
+  function startJob(t) {
+    const key = tellKey(t); if (jobs.has(key)) return;
+    const j = { t, state: "wait", due: Date.now() + UNDO_MS, total: auto.agreed, done: [], failed: {}, error: "" }; jobs.set(key, j);
+    log.querySelectorAll(".wa-form").forEach(e => e.remove()); tell = null;
+    const top = say(`${t.closedAt ? "Trade closed." : "New trade added."}\n${tradeMessage(t)}`, "bot");
+    j.el = document.createElement("div"); j.el.className = "wa-auto"; log.appendChild(j.el); drawJob(j); log.scrollTop = log.scrollHeight;
+    const byHand = investors.filter(p => waNumber(p.phone) && !p.waOptInAt).length;
+    if (byHand) { const b = document.createElement("button"); b.type = "button"; b.className = "tell-group"; b.textContent = `${plural(byHand, "investor")} did not agree to automatic messages. Send by hand`; b.addEventListener("click", () => offerTell(t, false, true)); log.appendChild(b); log.scrollTop = log.scrollHeight; }
+    speakUp(`${t.closedAt ? "Trade closed." : "New trade added."} The WhatsApp message goes out in 20 seconds.`);
+    j.timer = setInterval(() => { const late = Date.now() - j.due; if (late < 0) return drawJob(j); clearInterval(j.timer); if (late > 300000) { j.state = "late"; drawJob(j); } else runJob(j); }, 500);
+  }
+  // a trade was added or closed: automatic when the server is set up and somebody agreed, by hand otherwise
+  let waiting = [];
+  async function tradeEvent(t) {
+    if (!isAdmin) return;
+    if (!sessionAdminPin) { waiting.push(t); return offerTell(t, true); }
+    const s = await autoStatus(); if (!isAdmin) return;
+    if (!s || !s.ready || !s.agreed) return offerTell(t, true);
+    showBank(false); $("botSug").innerHTML = ""; if (pane.hidden) await toggleBot(true);
+    if (isAdmin) startJob(t);
+  }
+  function stopJobs() { jobs.forEach(j => clearInterval(j.timer)); jobs.clear(); waiting = []; auto = null; }
+  let autoPhone = "+" + TEAM_WHATSAPP;
+  // in All investors: is automatic sending set up, and a test message to the admin's own phone
+  function drawAuto(box) {
+    const d = document.createElement("div"); d.className = "auto-box"; box.appendChild(d);
+    const put1 = () => { if (!d.isConnected) return; d.innerHTML = ""; const h = document.createElement("h3"); h.textContent = "Automatic WhatsApp messages"; const p = document.createElement("p"); p.className = "ip-note";
+      p.textContent = !auto ? "Checking" : auto.old ? "Not set up. The Cloudflare server needs the new code." : auto.missing.length ? `Not set up. Missing in Cloudflare: ${auto.missing.join(", ")}.` : `Set up. ${plural(auto.agreed, "investor")} agreed to get them.`; d.append(h, p);
+      const num = auto && auto.number, linkable = num && ["PENDING", "UNVERIFIED", "DISCONNECTED", "OFFLINE"].includes(num.status);
+      if (num && !num.unreachable) { const q = document.createElement("p"); q.className = "ip-note"; q.textContent = num.error || `Sending number: ${num.phone}${num.name ? ` (${num.name})` : ""}. ${num.status === "CONNECTED" ? "Connected." : `Meta shows it as ${num.status ? num.status.toLowerCase() : "unknown"}.`}`; if (!auto.ready) p.textContent = "Not ready yet."; d.append(q); }
+      if (linkable) {
+        const l = document.createElement("label"), n = document.createElement("input"), b = document.createElement("button"), m = document.createElement("p"); l.className = "wa-num"; l.textContent = "Choose a new 6-digit PIN for this number"; l.htmlFor = n.id = "autoLinkPin"; n.type = "password"; n.inputMode = "numeric"; n.maxLength = 6; n.autocomplete = "off"; b.type = "button"; b.className = "ip-btn go small"; b.textContent = "Connect number"; m.className = "ip-note"; m.setAttribute("role", "status"); m.textContent = "Write this PIN down. Meta may ask for it again. Do not use your admin PIN.";
+        b.addEventListener("click", async () => { if (!/^\d{6}$/.test(n.value)) { m.textContent = "Enter exactly 6 digits."; return n.focus(); } b.disabled = true; m.textContent = "Connecting"; const r = await api("/wa/register", { pin: n.value }, { "X-Admin-Pin": sessionAdminPin }); b.disabled = false; if (!r.ok) { m.textContent = r.error; return; } n.value = ""; showToast("Number connected"); await autoStatus(); put1(); });
+        d.append(l, n, b, m);
+      }
+      if (!auto || !auto.ready) return;
+      const l = document.createElement("label"), n = document.createElement("input"), b = document.createElement("button"), m = document.createElement("p"); l.className = "wa-num"; l.textContent = "Send a test message to"; l.htmlFor = n.id = "autoTestPhone"; n.type = "tel"; n.value = autoPhone; n.addEventListener("input", () => { autoPhone = n.value; }); b.type = "button"; b.className = "ip-btn line small"; b.textContent = "Send test"; m.className = "ip-note"; m.setAttribute("role", "status");
+      b.addEventListener("click", async () => { b.disabled = true; m.textContent = "Sending"; const r = await api("/wa/test", { phone: n.value }, { "X-Admin-Pin": sessionAdminPin }); b.disabled = false; m.textContent = r.ok ? "WhatsApp accepted the test. Check that phone." : r.error; });
+      d.append(l, n, b, m); };
+    put1(); if (!auto && sessionAdminPin) autoStatus().then(s => { if (s) put1(); else if (d.isConnected) d.innerHTML = ""; });
+  }
   async function loadTell() {
     if (!tell) return; const mine = tell;
     if (sessionAdminPin) { mine.loading = true; mine.error = ""; drawTell(); const r = await api("/investors", null, { "X-Admin-Pin": sessionAdminPin }); mine.loading = false;
@@ -4750,9 +4903,9 @@ const tellKey = t => t.closedAt ? "close_" + t.closedAt : String(t.id);
       if (r.ok) { investors = (r.investors || []).filter(p => !removed.has(idOf(p))); bank = null; } else mine.error = r.status === 401 ? "The server did not accept the PIN. Lock admin and log in again." : "Your investors could not be loaded. Check your internet and try again."; }
     if (tell === mine) drawTell();
   }
-  function offerTell(t, isNew) {
+  function offerTell(t, isNew, others) {      // others: only those who do not get automatic messages
     if (!isAdmin || !t) return;
-    tell = { t, text: tradeMessage(t) }; showBank(false); $("botSug").innerHTML = "";
+    tell = { t, text: tradeMessage(t), others: Boolean(others) }; showBank(false); $("botSug").innerHTML = "";
     if (pane.hidden) toggleBot(true);
     log.querySelectorAll(".wa-form").forEach(e => e.remove());
     const ask = isNew ? (t.closedAt ? "Trade closed." : "New trade added.") + " Do you want to tell your investors on WhatsApp?" : "Do you want to tell your investors about this trade on WhatsApp?";
@@ -4760,8 +4913,12 @@ const tellKey = t => t.closedAt ? "close_" + t.closedAt : String(t.id);
     const d = document.createElement("div"); d.className = "wa-form wa-tell"; log.appendChild(d); drawTell(); log.scrollTop = Math.max(0, top.offsetTop - 8);
     if (isNew) speakUp(ask); loadTell();
   }
-  ["trade:added", "trade:closed"].forEach(k => document.addEventListener(k, e => offerTell(e.detail, true)));
-  document.addEventListener("role:change", () => { if (!isAdmin) tell = null; else if (log.querySelector(".wa-tell")) loadTell(); });
+  ["trade:added", "trade:closed"].forEach(k => document.addEventListener(k, e => tradeEvent(e.detail)));
+  document.addEventListener("role:change", async () => {
+    if (!isAdmin) { tell = null; return stopJobs(); }
+    if (waiting.length && sessionAdminPin) { const l = waiting.splice(0), s = await autoStatus(); if (s && s.ready && s.agreed) { const r = await api("/investors", null, { "X-Admin-Pin": sessionAdminPin }); if (r.ok) investors = r.investors || []; if (isAdmin) l.filter(stillThere).forEach(startJob); return; } }
+    if (log.querySelector(".wa-tell")) loadTell();
+  });
   $("botForm").addEventListener("submit", e => { e.preventDefault(); showBank(false); ask($("botInput").value); $("botInput").value = ""; });
   $("botInput").addEventListener("input", suggest); $("botAll").addEventListener("click", () => showBank($("botBank").hidden));
   $("botClose").addEventListener("click", () => toggleBot(false));

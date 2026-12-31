@@ -178,6 +178,11 @@ html[data-theme="dark"] #bgxBar, html[data-theme="dark"] #bgxPanel { background:
 /* ===== Main number + facts ===== */
 .hero-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 html[data-theme] .hero-net { font-size: clamp(44px, 8vw, 88px); line-height: 1.05; font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+.hero-rates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1 1 400px; max-width: 580px; } .hero-rates[hidden] { display: none; }
+.hero-rate { border: 1px solid var(--edge); border-radius: 12px; padding: 10px 14px; min-width: 0; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+.hero-rate .lab, .hero-rate .sub, .hero-rates .note { font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--mute); } .hero-rate .sub, .hero-rates .note { font-size: 12.5px; font-weight: 500; } .hero-rates .note { grid-column: 1 / -1; }
+.hero-rate .val { font-size: clamp(23px, 2.6vw, 36px); font-weight: 800; line-height: 1.25; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink); } .hero-rate .val.up { color: var(--good); } .hero-rate .val.down { color: var(--bad); }
+@media (max-width: 700px) { .hero-rates { flex-basis: 100%; } }
 .hero-line { font-size: clamp(15px, 1.7vw, 20px); font-weight: 600; }
 .hero-replay { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 15px; border-radius: 12px; background: #0f172a; color: #fff; font-size: 15px; font-weight: 700; }
 .hero-replay svg { width: 21px; height: 21px; fill: currentColor; }
@@ -755,6 +760,11 @@ html[data-theme="light"] #dayArrow { color: #c77700; }
           <p id="kpiNetPnl" class="hero-net text-emerald-700">+13,18,948</p>
           <p id="kpiTotalTrades" class="hero-line text-slate-700"><span class="ratio" style="--win:92.8%">125 trades</span>. <span class="win">116 in profit</span>. <span class="lose">9 in loss</span>.<i class="ratio-bar" style="--win:92.8%" aria-hidden="true"></i></p>
         </div>
+        <div id="heroRates" class="hero-rates" hidden>
+          <div class="hero-rate"><p id="rateSoFarLab" class="lab">Profit since first trade</p><p id="rateSoFar" class="val"></p><p id="rateSoFarSub" class="sub"></p></div>
+          <div class="hero-rate"><p id="rateYearLab" class="lab">Annualised profit</p><p id="rateYear" class="val"></p><p id="rateYearSub" class="sub"></p></div>
+          <p id="rateNote" class="note"></p>
+        </div>
         <button type="button" id="ytOpenBtn" class="hero-replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>Replay trades</button>
       </div>
       <dl class="hero-facts">
@@ -1042,7 +1052,7 @@ html[data-theme="light"] #dayArrow { color: #c77700; }
     </div>
   </div>
 
-  <p id="appVersion">Version 31 Dec 2026, 13:52</p>
+  <p id="appVersion">Version 31 Dec 2026, 15:37</p>
   <!-- Helper -->
   <button type="button" id="botBtn" aria-expanded="false" aria-controls="botPane" aria-label="Ask a question about this app" class="falling" style="transform: translate(179px, 305.8px);"><span id="botHi" aria-hidden="true">Ask me</span><span class="jump" style="--lean: -7.94deg; --body: -2.04deg; transform: rotate(14.38deg);"><svg class="chute" viewBox="0 0 140 110" aria-hidden="true"><g fill="none" stroke="#7d8ba0" stroke-width="1.500"><path d="M7 51L56 108M38 51L62 108M70 51v48M102 51L78 108M133 51L84 108"></path></g><g stroke="#0b2a5c" stroke-width="1.500" stroke-linejoin="round"><path d="M6 52C6 20 36 2 70 2 50 12 38 30 38 52 22 43 22 43 6 52z" fill="#0065ff"></path><path d="M38 52C38 30 50 12 70 2v50C54 43 54 43 38 52z" fill="#fff"></path><path d="M102 52C102 30 90 12 70 2v50C86 43 86 43 102 52z" fill="#00d9b4"></path><path d="M134 52C134 20 104 2 70 2 90 12 102 30 102 52 118 43 118 43 134 52z" fill="#0065ff"></path></g></svg><canvas class="robot" id="robotWalk" width="200" height="205" aria-hidden="true"></canvas></span></button>
   <div id="botPane" role="dialog" aria-label="Ask about this app" hidden="">
@@ -1513,6 +1523,26 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       }, 15000);
     }
 
+    // Profit as a percent of the average margin, from the first entry to the latest exit (the same days as the date band).
+    // The yearly figure is simple, not compounded, and is left out before 30 days, as on the investor pages.
+    function profitRate(list) {
+      const avg = list.length ? list.reduce((s, t) => s + (Number(t.margin) || 0), 0) / list.length : 0;
+      if (!(avg > 0)) return null;
+      const from = list.reduce((m, t) => t.entry && t.entry < m ? t.entry : m, list[0].exit), to = list.reduce((m, t) => t.exit > m ? t.exit : m, list[0].exit);
+      const days = Math.round((Date.parse(to) - Date.parse(from)) / 864e5), pct = list.reduce((s, t) => s + t.pnl, 0) / avg * 100;
+      return { avg, from, to, days, pct, yearly: days >= 30 ? pct * 365 / days : null };
+    }
+    function updateRates(filtered) {
+      const x = profitRate(filtered), box = document.getElementById("heroRates"); box.hidden = !x; if (!x) return;
+      const set = (id, v) => { document.getElementById(id).textContent = v; }, pct = n => `${n > 0 ? "+" : ""}${n.toFixed(2)}%`, all = state.month === "ALL" && state.strategy === "ALL";
+      const word = x.pct < 0 ? "Loss" : "Profit", tint = (id, on) => { document.getElementById(id).className = "val " + (!on || !x.pct ? "" : x.pct > 0 ? "up" : "down"); };
+      set("rateSoFarLab", all ? `${word} since first trade` : `${word} in the trades shown`); set("rateSoFar", pct(x.pct)); tint("rateSoFar", true);
+      set("rateSoFarSub", `in ${plural(x.days, "day")}, ${fmtDisplayDate(x.from)} to ${fmtDisplayDate(x.to)}`);
+      set("rateYearLab", `Annualised ${word.toLowerCase()}`); set("rateYear", x.yearly == null ? "After 30 days" : pct(x.yearly)); tint("rateYear", x.yearly != null);
+      set("rateYearSub", x.yearly == null ? "too few days to stretch over a year" : `${pct(x.pct)} ÷ ${x.days} days × 365`);
+      set("rateNote", `Percent of the average margin per trade, ${(x.avg / 100000).toFixed(2)}L.${x.yearly == null ? "" : " The annualised figure only stretches the result so far over 365 days. It is not a promise."}`);
+    }
+
     function updateKPIs(filtered) {
       const totalPnl = filtered.reduce((a, t) => a + t.pnl, 0);
       const pos = filtered.filter(t => t.pnl > 0);
@@ -1522,7 +1552,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
       const winRate = filtered.length ? (pos.length / filtered.length) * 100 : 0;
       const avgMargin = filtered.length ? filtered.reduce((a, t) => a + t.margin, 0) / filtered.length : 0;
 
-      updateFacts(filtered);
+      updateFacts(filtered); updateRates(filtered);
       document.getElementById("kpiWinRate").textContent = `${winRate.toFixed(1)}%`;
       document.getElementById("kpiAvgMargin").textContent = `average margin ${(avgMargin / 100000).toFixed(2)}L`;
     }
@@ -4037,7 +4067,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const cur = readOnly ? (box.dataset.tab || "sum") : (tab = tab || (a.invested ? "sum" : "money"));
     const row = (k, v, c, cls) => `<tr class="${cls || ""}"><th scope="row">${k}</th><td class="${c || ""}">${v}</td></tr>`;
     const none = (n, t) => `<tr><td colspan="${n}" class="ip-empty"><div style="max-width:calc(100vw - 76px)">${t}</div></td></tr>`;
-    const tabs = `<div class="ip-tabs" role="tablist">${[["sum", "Summary"], ["trades", "Trades"], ["cal", "Calendar"], ["money", "Money"], ["ct", "Update contact info"], ...(readOnly ? [] : [["wa", "Contact us via WhatsApp"]])].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join("")}</div>`;
+    const tabs = `<div class="ip-tabs" role="tablist">${[["sum", "Summary"], ["trades", "Trades"], ["cal", "Calendar"], ["money", "Money"], ["ct", "Update details"], ...(readOnly ? [] : [["wa", "Contact us via WhatsApp"]])].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join("")}</div>`;
     const plusMinus = Math.round(a.net) > 0 ? "In plus" : Math.round(a.net) < 0 ? "In minus" : "No change";
 
     // table with axes: dates down the side from the day funds were added, profit or loss across
@@ -4170,7 +4200,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     auto = null; if (!investors.length) say("Loading");
     const r = await api("/investors", null, { "X-Admin-Pin": sessionAdminPin });
     if (!r.ok) return say(r.error);
-    investors = (r.investors || []).filter(p => !removed.has(idOf(p))).map(p => { const e = edited.get(idOf(p)); return e && (p.contactAt || "") < e.contactAt ? { ...p, phone: e.phone, email: e.email, contactAt: e.contactAt, waOptInAt: e.waOptInAt } : p; }); drawInvestors();
+    investors = (r.investors || []).filter(p => !removed.has(idOf(p))).map(p => { const e = edited.get(idOf(p)); return e && (p.contactAt || "") < e.contactAt ? { ...p, name: e.name, phone: e.phone, email: e.email, contactAt: e.contactAt, waOptInAt: e.waOptInAt } : p; }); drawInvestors();
   }
   // admin deletes one investor for good
   const edited = new Map();      // contact info the admin just saved, for the same reason as removed
@@ -4213,33 +4243,35 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     const none = investors.filter(p => !waNumber(p.phone)); if (none.length) line("p", `No usable phone number: ${names(none)}.`);
     drawAuto(box);
   }
-  // phone number and email: the investor changes their own, the admin can change them for one investor
+  // name, phone number and email: the investor changes their own, the admin can change them for one investor
   function contactForm(host, box, p, byAdmin) {
     const on = Boolean(p.waOptInAt), warn = !on ? "" : byAdmin ? "WhatsApp trade messages are on for the present number. If you change the number, they stop until the investor agrees again under Contact us via WhatsApp." : "WhatsApp trade messages are on. If you change the number, they will go to the new one. If you remove it, they stop.";
-    host.innerHTML = `<h3>Update contact info</h3><p class="ip-note">${byAdmin ? "Both are optional. Only you and this investor can see them." : "Both are optional. Only you and our team can see them."}</p>
-      <form novalidate><label class="wa-num" for="ctPhone">Phone number</label><input id="ctPhone" type="tel" autocomplete="${byAdmin ? "off" : "tel"}" maxlength="30" value="${esc(p.phone || "")}"><p class="ip-note">Outside India, start with + and the country code.</p>
+    host.innerHTML = `<h3>Update details</h3><p class="ip-note">${byAdmin ? "Phone and email are optional. Only you and this investor can see these details." : "Phone and email are optional. Only you and our team can see these details."}</p>
+      <form novalidate><label class="wa-num" for="ctName">Name</label><input id="ctName" type="text" autocomplete="${byAdmin ? "off" : "name"}" maxlength="80" value="${esc(p.name || "")}"><p class="ip-note">The login name stays ${esc(p.username)}.</p>
+      <label class="wa-num" for="ctPhone">Phone number</label><input id="ctPhone" type="tel" autocomplete="${byAdmin ? "off" : "tel"}" maxlength="30" value="${esc(p.phone || "")}"><p class="ip-note">Outside India, start with + and the country code.</p>
       <label class="wa-num" for="ctEmail">Email address</label><input id="ctEmail" type="email" autocomplete="${byAdmin ? "off" : "email"}" maxlength="120" value="${esc(p.email || "")}">${warn ? `<p class="ip-note ct-warn">${warn}</p>` : ""}
-      <p class="ip-msg bad" role="alert"></p><button type="submit" class="ip-btn go">Save contact info</button></form>`;
-    const ph = host.querySelector("#ctPhone"), em = host.querySelector("#ctEmail"), msg = host.querySelector(".ip-msg"), btn = host.querySelector("button");
+      <p class="ip-msg bad" role="alert"></p><button type="submit" class="ip-btn go">Save details</button></form>`;
+    const nm = host.querySelector("#ctName"), ph = host.querySelector("#ctPhone"), em = host.querySelector("#ctEmail"), msg = host.querySelector(".ip-msg"), btn = host.querySelector("button");
     host.querySelector("form").addEventListener("submit", async e => {
       e.preventDefault(); if (busy) return;
-      const phone = ph.value.trim(), email = em.value.trim(), bad = (el, t) => { msg.textContent = t; el.focus(); };
-      if (phone === (p.phone || "") && email === (p.email || "")) { msg.textContent = "Nothing has changed."; return; }
+      const name = nm.value.trim().replace(/\s+/g, " "), phone = ph.value.trim(), email = em.value.trim(), bad = (el, t) => { msg.textContent = t; el.focus(); };
+      if (!name) return bad(nm, "Please enter the name.");
+      if (name === (p.name || "") && phone === (p.phone || "") && email === (p.email || "")) { msg.textContent = "Nothing has changed."; return; }
       if (phone && phone !== (p.phone || "") && !waNumber(phone)) return bad(ph, "Please check the phone number. Outside India, start with + and the country code.");
       if (email && email !== (p.email || "") && !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email)) return bad(em, "Please check the email address.");
       busy = true; btn.disabled = true; msg.textContent = "";
-      const r = await api(byAdmin ? "/admin/investor/contact" : "/investor/contact", { phone, email, ...(byAdmin ? { username: p.username } : {}) }, byAdmin ? { "X-Admin-Pin": sessionAdminPin } : bearer());
+      const r = await api(byAdmin ? "/admin/investor/contact" : "/investor/contact", { name, phone, email, ...(byAdmin ? { username: p.username } : {}) }, byAdmin ? { "X-Admin-Pin": sessionAdminPin } : bearer());
       busy = false; btn.disabled = false;
       if (!byAdmin && r.status === 401) { showToast("Please log in again"); return logout(); }
       if (!r.ok || !r.profile) {
         const t = r.status === 404 && !r.missing ? (byAdmin ? "Not saved. Your Cloudflare server needs the new code first." : "Not saved. This is not ready yet, please try again later.") : r.error || "That did not work. Please try again.", now = document.contains(msg) ? msg : box.querySelector("#invContact .ip-msg");
         if (now) now.textContent = t; else showToast(t); return;
       }
-      const stopped = on && !r.profile.waOptInAt;
+      const stopped = on && !r.profile.waOptInAt, noName = r.profile.name !== name;      // an older server saves only phone and email
       if (box.querySelector("#invContact")) box.innerHTML = "";      // so the form shows what the server saved
       if (byAdmin) { edited.set(idOf(p), r.profile); investors = investors.map(x => idOf(x) === idOf(p) ? r.profile : x); drawInvestors(); }
       else { keep(r.profile); $("invHello").dataset.user = ""; if (view === "inv") showDash(); }
-      showToast(stopped ? "Contact info saved. WhatsApp messages are now off" : "Contact info saved");
+      showToast(noName ? (byAdmin ? "Name not changed. Your Cloudflare server needs the new code first" : "The name could not be changed yet. Please try again later") : stopped ? "Details saved. WhatsApp messages are now off" : "Details saved");
     });
   }
   // the investor's own side: agree to trade messages on WhatsApp, or stop them
@@ -4309,8 +4341,10 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
   const word = n => Math.round(n) > 0 ? "profit" : Math.round(n) < 0 ? "loss" : "no profit or loss";
   const few = (list, f, n = 8) => list.slice(0, n).map(f).join("\n") + (list.length > n ? `\nand ${list.length - n} more in the table.` : "");
 
+  const rateText = l => { const x = profitRate(l); return x ? ` That is ${pc(x.pct)} of the average margin per trade (${rs(x.avg)}) in ${plural(x.days, "day")}.${x.yearly == null ? "" : ` Annualised, ${pc(x.yearly)}. That only stretches the result so far over 365 days and is not a promise.`}` : ""; };
+
   const HOWTO = [
-    [/(update|change|edit|correct|wrong|add).*(phone|mobile|e-?mail|contact)/, "Open Investors portfolio and log in, then open the Update contact info tab. Enter your phone number or email and press Save contact info. Admin: open All investors, press Open beside the person, then use the same tab."],
+    [/(update|change|edit|correct|wrong|add).*(phone|mobile|e-?mail|contact|details|(?<!login )\bname\b)/, "Open Investors portfolio and log in, then open the Update details tab. Enter your name, phone number or email and press Save details. Admin: open All investors, press Open beside the person, then use the same tab."],
     [/forgot|reset.*password|password.*(change|reset|bhool)|bhool/, "This app cannot reset a password by itself. Please ask Lalit."],
     [/(delete|remove).*(investor|portfolio|account)/, "Admin only: open All investors and press Delete beside the person, or open them and press Delete portfolio. It cannot be undone."],
     [/calend[ae]r/, "Lalit's calendar is on the Lalit's trades page. Your own is under Investors portfolio, in the Calendar tab. Tap a coloured day to see its trades."],
@@ -4487,7 +4521,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     // profit, loss, value, percentage
     if (/profit|loss|p ?& ?l|pnl|\bnet\b|return|percent|%|portfolio|value|growth|growing|progress|earn|\bma[dk]e\b|gain|realis|realiz|combined|kama|munafa|fayda|nuks|worth|annual|year|\btotal\b|plus|minus|लाभ|मुनाफा|नुकसान|फायदा|कमाया|how is/.test(q)) {
       const won = all.filter(t => t.pnl > 0).reduce((s, t) => s + t.pnl, 0), lost = all.filter(t => t.pnl < 0).reduce((s, t) => s + t.pnl, 0);
-      const his = (live.length ? `With live trades counted, Lalit's total is ${srs(won + lost + live.reduce((s, t) => s + calcOpenPnl(t), 0))}. ` : "") + `Lalit's closed trades: ${word(won + lost)} ${srs(won + lost)}. Winning trades made ${srs(won)}, losing trades ${srs(lost)}.`;
+      const his = (live.length ? `With live trades counted, Lalit's total is ${srs(won + lost + live.reduce((s, t) => s + calcOpenPnl(t), 0))}. ` : "") + `Lalit's closed trades: ${word(won + lost)} ${srs(won + lost)}. Winning trades made ${srs(won)}, losing trades ${srs(lost)}.` + rateText(all);
       if (own && !a && !isAdmin && !lalit) return his + "\n\nThis is Lalit's record. For your own investor account, log in under Investors portfolio.";
       if (!useOwn) return his;
       const me = a.invested ? `Your portfolio is worth ${rs(a.value)}. Your invested amount is ${rs(a.current)}${a.withdrawn ? ` (${rs(a.invested)} added, ${rs(a.withdrawn)} withdrawn)` : ""}. You are ${Math.round(a.net) > 0 ? "in plus" : Math.round(a.net) < 0 ? "in minus" : "level"}: ${srs(a.net)}, ${pc(a.pct)} so far.${a.yearly == null ? " The yearly figure shows after 30 days." : ` At this pace, ${pc(a.yearly)} per year. That is not a promise.`}\nWinning trades ${srs(a.won)}, losing trades ${srs(a.lost)}.` : "You have not invested any virtual money yet.";
@@ -4566,8 +4600,8 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     ["Your account", ["How do I log out?"], "how do i log out"],
     ["Your account", ["I forgot my password", "How do I reset my password?", "Can I change my password?"], "forgot password"],
     ["Your account", ["What is a login name?", "I forgot my login name", "What is my login name?"], () => profile ? `Your login name is ${profile.username}.` : "It is the name you chose when signing up. The app suggests your own name in small letters with no spaces, such as rajeshkumar. If you forgot it, ask Lalit. He can see it in his list."],
-    ["Your account", ["Do I need an email or phone number?", "Is my email required?"], () => "No. Email and phone are optional. If you give them, only the admin can see them. You can add or change them later in the Update contact info tab."],
-    ["Your account", ["How do I change my phone number?", "How do I update my email?", "How do I update my contact info?", "How do I add my phone number?"], () => "Open Investors portfolio and log in, then open the Update contact info tab. Enter your phone number or email and press Save contact info. If WhatsApp trade messages are on, they go to your new number."],
+    ["Your account", ["Do I need an email or phone number?", "Is my email required?"], () => "No. Email and phone are optional. If you give them, only the admin can see them. You can add or change them later in the Update details tab."],
+    ["Your account", ["How do I change my phone number?", "How do I update my email?", "How do I update my contact info?", "How do I add my phone number?", "How do I change my name?"], () => "Open Investors portfolio and log in, then open the Update details tab. Enter your name, phone number or email and press Save details. If WhatsApp trade messages are on, they go to your new number."],
     ["Your account", ["How long must my password be?", "What are the password rules?"], () => "At least 4 characters. A longer one is safer. Don't use a password that you use elsewhere."],
     ["Your account", ["Is my password safe?", "Can Lalit see my password?"], () => "The app does not show your password to anyone, and the server keeps only a scrambled form of it. Still, use a password you don't use anywhere else."],
     ["Your account", ["Can other investors see my portfolio?", "Can my friends see my portfolio?", "Who can see my portfolio?", "Is my portfolio private?"], () => "Only you and the admin, Lalit, can see your portfolio. Other investors cannot."],
@@ -4603,7 +4637,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     ["For the admin", ["Why can investors not see my new trade?", "What does the orange button mean?", "What does the orange bar mean?", "What does publish mean?"], () => "A solid orange button at the top means the change is saved on your device only. Enter your PIN or press Publish now, and investors will see it within about a minute."],
     ["For the admin", ["Are trades from Update Trades copied to investors?", "What does Update Trades do?", "How do I add old closed trades?"], () => "Update Trades adds trades that are already closed. They show in Lalit's record but are not copied to investors. Use Add Position for trades that investors should get."],
     ["For the admin", ["How do I save investor contacts?", "How do I get the phone number of a new investor?", "How do I label investors in WhatsApp?"], () => "Admin only: open All investors. New contacts are shown at the top. Press Save contacts and open the downloaded file to add them to your phone. Each name ends with (Investor), so you can search for Investor in WhatsApp. Labels are added by hand, in the WhatsApp Business app."],
-    ["For the admin", ["How do I change an investor's phone number?", "How do I add an investor's email?", "How do I update an investor's contact info?"], () => "Admin only: open All investors, press Open beside the person, then open Update contact info. If you change the number, automatic WhatsApp messages to that investor stop until they agree again."],
+    ["For the admin", ["How do I change an investor's phone number?", "How do I add an investor's email?", "How do I update an investor's contact info?", "How do I change an investor's name?"], () => "Admin only: open All investors, press Open beside the person, then open Update details. If you change the number, automatic WhatsApp messages to that investor stop until they agree again."],
     ["For the admin", ["How do I delete an investor?", "How do I remove a portfolio?"], "how do i delete an investor"],
     ["For the admin", ["How do I back up the trades?", "How do I export the data?", "How do I restore the trades?"], () => "Admin only: open Update Trades, then Backup / Reset. Export JSON Backup saves a copy and Import JSON brings it back. Importing replaces all present trades, for investors too."],
     ["For the admin", ["How do I change the admin PIN?", "I forgot the admin PIN"], () => "Change TRADES_PIN in Cloudflare, under Workers, kitelive, Settings, Variables and Secrets. Use 8 or more digits."],
@@ -4626,7 +4660,7 @@ const WORKER_BASE = "https://kitelive.omprakash01091947.workers.dev";
     OPS.forEach(o => add(...o));
 
     const L = "Lalit's results";
-    add(L, ["What is Lalit's total profit?", "What is the total profit or loss?", "How much money did Lalit make?", "What is the net profit?"], "lalit total profit");
+    add(L, ["What is Lalit's total profit?", "What is the total profit or loss?", "How much money did Lalit make?", "What is the net profit?", "What is Lalit's profit in percent?", "What is Lalit's annualised profit?"], "lalit total profit");
     add(L, ["How many trades has Lalit closed?", "How many trades are there in total?"], "lalit how many trades"); add(L, ["What is Lalit's win rate?", "What percentage of trades made a profit?"], "lalit win rate how many");
     add(L, ["How many trades made a profit?", "Show all profit trades"], "lalit profit trades list"); add(L, ["How many trades made a loss?", "Show all loss trades", "Which trades were in loss?"], "lalit loss trades list");
     add(L, ["What was the first trade?", "When did Lalit start trading?", "What was the result of the first trade?"], "lalit first trade"); add(L, ["What was the first losing trade?", "When was the first loss?"], "lalit first loss trade"); add(L, ["What was the first profit trade?"], "lalit first profit trade");
